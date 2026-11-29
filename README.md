@@ -43,7 +43,7 @@ python scripts/browser_demo.py
 - [Technical Questions and Answers](docs/SignalTrace%20Technical%20Questions%20and%20Answers.pdf)
 - [University Capstone Report and Viva](docs/SignalTrace%20Capstone%20Report%20and%20Viva.pdf)
 
-Rebuild the PDFs with ReportLab, Pillow and Pygments installed and run `python scripts/report.py --revision 1fa786e`. Source text lives in [docs/study](docs/study).
+Rebuild the PDFs with ReportLab, Pillow and Pygments installed and run `python scripts/report.py --revision 755f638`. Source text lives in [docs/study](docs/study).
 
 ## Attribution
 

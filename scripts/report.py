@@ -236,7 +236,7 @@ def source_code(value, language, start=1):
 def source_index(revision):
     groups = (
         ("Application and tests", ("modelwatch/", "tests/", "scripts/", "load_test/")),
-        ("Build and infrastructure", ("Dockerfile", "docker-compose", "Jenkinsfile", "jenkins/", ".github/",
+        ("Build and infrastructure", ("Dockerfile", "docker-compose", "Jenkinsfile", "jenkins/", ".github/", ".devcontainer/",
                                      "kubernetes/", "ansible/", "terraform/", "gitops/", "monitoring/", "logging/")),
     )
     paths = git("ls-tree", "-r", "--name-only", revision).splitlines()
@@ -257,16 +257,20 @@ def source_index(revision):
                                key=lambda node: node.lineno)
                 positions = [f"{node.name} {node.lineno}–{node.end_lineno}" for node in nodes]
             elif path.endswith(".js"):
-                positions = [f"{match.group(1)} {i}" for i, line in enumerate(lines, 1)
-                             if (match := re.match(r"(?:async )?function (\w+)\(", line))]
+                for i, line in enumerate(lines, 1):
+                    match = re.match(r"(?:async )?function (\w+)\(", line)
+                    if match:
+                        last = next((end for end in range(i, len(lines)) if lines[end] == "}"), i - 1)
+                        positions.append(f"{match.group(1)} {i}–{last + 1}")
             else:
                 pattern = r'^\s{0,4}(?:kind: .+|image: .+|name: .+|stage\(.+\)|resource .+\{|FROM .+|<section id="[^"]+")'
                 positions = [f"{line.strip().rstrip('{')} (L{i})" for i, line in enumerate(lines, 1)
                              if re.match(pattern, line)][:10]
             rows.append([f"{path} · L1–{len(lines)}", ", ".join(positions) or "Read configuration in the listed range."])
         yield paragraph(label, "h2")
-        yield table(rows, [1, 1.6])
-        yield Spacer(1, 10)
+        for start in range(1, len(rows), 6):
+            yield table([rows[0], *rows[start:start + 6]], [1, 1.6])
+            yield Spacer(1, 7)
 
 
 def chapter(value, sequence, level="h1"):

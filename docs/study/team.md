@@ -6,7 +6,7 @@ Start with the instructor demo before reading code. In 30 seconds explain that S
 Each person must complete the same five checks. In Demo Lab run Healthy, Data Drift, Performance Drop, then upload the sample with and without the outcome column and reset. In Live Prediction score one transaction. Open browser DevTools Network and connect one request to its FastAPI function. Calculate held-out recall by hand from 24/145 and explain why 92.4% accuracy is weak evidence. In the handbook verification ledger, identify one completed and one unverified phase as of the recorded revision. Say what evidence each claim relies on.
 
 @diagram How to learn this project|Run the demo|Explain one result|Trace one code path|Read its test|Teach a teammate
-@shot signaltrace-overview.png|The seven workspace views cover the user-facing workflows team members should rehearse.
+@shot signaltrace-mobile.png|The tested mobile layout provides the same seven workspace views through Menu.
 @results
 
 ## Responsibility and backup coverage

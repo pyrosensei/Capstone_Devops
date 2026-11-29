@@ -1,4 +1,4 @@
-# ModelWatch execution evidence
+# SignalTrace execution evidence
 
 - Local Linux Python 3.11 trained the classifier and ran the API. The held-out evaluation used 2,000 rows. The healthy scenario found no inputs exceeding both drift thresholds. The drift batch flagged amount and transaction frequency. The degraded batch F1 was 0.0 against a reference F1 of 0.24 and no features met the drift rule.
 - Local unit/API tests passed 16 checks with 96% statement coverage, including operator permissions and the effect of a stored policy.
@@ -30,4 +30,5 @@ Public deployment is paused at the owner’s request. Terraform initialization, 
 - The completed [GitHub Actions run 46277670863](https://github.com/pyrosensei/Capstone_Devops/actions/runs/46277670863) verified lint, JavaScript syntax, tests and Docker HTTP smoke at `c522836`. Chromium verified the final layout and updated the desktop/mobile browser captures. It exercised both valid upload modes, invalid CSV, all scenarios, inference, reset, and authorized policy creation, update, use, and deletion.
 - Trivy's patched runtime preview scan exited 0 with zero fixable HIGH/CRITICAL findings under that scan policy. The preview image ID was `sha256:92b3e0a05f2052a76189de07dfb7566eccd8c4f9ad929ddbc1527b26039b7c19`. Runtime package remediation landed in `2434b69`. This standalone scan is distinct from a successful SCM-triggered Jenkins build.
 - `promtool check rules` validated all three new SignalTrace alerts. The local review did not execute live alert firing.
-- For private remote verification, see the [Codespaces guide](../codespaces-lab.md). The authenticated CLI reported HTTP 403 and requires the `codespace` scope. A Codespace has not been provisioned. No new paid resources were started.
+- For private remote verification, see the [Codespaces guide](../codespaces-lab.md). The initial CLI HTTP 403 was resolved by approving the `codespace` scope. The machine-selection API returned two options and the Codespaces list was empty. Account confirmation of the paid-use stop is pending. A Codespace has not been provisioned. No new paid resources were started.
+- The public standard-runner [migration commit check](https://github.com/pyrosensei/Capstone_Devops/actions/runs/46290400939) passed at `5e4ff16`. Both `kubectl kustomize kubernetes/base` and `kubectl kustomize gitops/overlays/lab` rendered successfully and produced identical resources for the baseline tag. This confirms render-time compatibility, separate from live Argo reconciliation.

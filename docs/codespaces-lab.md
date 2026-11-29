@@ -10,7 +10,7 @@ The dev container adds a private Docker engine and Python 3.11. GitHub Actions c
 gh codespace list --json name,state,repository,gitStatus,machineName
 gh api -X GET repos/pyrosensei/Capstone_Devops/codespaces/machines -f ref=feat/modelwatch
 gh codespace create -R pyrosensei/Capstone_Devops -b feat/modelwatch \
-  -m standardLinux -d 'SignalTrace private lab' --idle-timeout 10m \
+  -m standardLinux32gb -d 'SignalTrace private lab' --idle-timeout 10m \
   --retention-period 24h --default-permissions
 gh codespace ssh -c "$SIGNALTRACE_CODESPACE"
 ```
