@@ -29,8 +29,8 @@ p + p { margin-top: 10px; }
 a { color: var(--accent-dark); text-underline-offset: 3px; }
 a:hover { color: var(--accent); }
 :focus-visible { outline: 3px solid #586efa; outline-offset: 3px; }
-.skip { position: fixed; top: 12px; left: 12px; transform: translateY(-160%); z-index: 9; background: white; padding: 8px 12px; }
-.skip:focus { transform: none; }
+.skip { position: fixed; top: 12px; left: 12px; clip-path: inset(50%); z-index: 9; background: white; padding: 8px 12px; }
+.skip:focus { clip-path: none; }
 button, .button, input, select { font: inherit; }
 button, .button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 13px; min-height: 39px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); cursor: pointer; text-decoration: none; white-space: nowrap; font-weight: 600; transition: background .15s, border-color .15s; }
 button:hover, .button:hover { border-color: #9aa8c1; background: #f9faff; color: var(--ink); }

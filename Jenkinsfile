@@ -39,13 +39,15 @@ pipeline {
           docker build --build-arg APP_REVISION="$(git rev-parse HEAD)" -t "modelwatch:jenkins-$BUILD_NUMBER" .
           name="modelwatch-jenkins-$BUILD_NUMBER"
           docker run -d --name "$name" "modelwatch:jenkins-$BUILD_NUMBER"
-          trap 'docker rm -f "$name" >/dev/null' EXIT
+          smoke_deps=$(mktemp -d)
+          trap 'docker rm -f "$name" >/dev/null; rm -rf "$smoke_deps"' EXIT
           docker cp scripts/smoke.py "$name:/tmp/smoke.py"
           for i in $(seq 1 30); do
             if docker exec "$name" python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready')"; then break; fi
             sleep 2
           done
-          docker exec "$name" python -m pip install --quiet --target /tmp/smoke-deps httpx
+          .venv/bin/pip install --quiet --target "$smoke_deps" httpx
+          docker cp "$smoke_deps" "$name:/tmp/smoke-deps"
           docker exec -e PYTHONPATH=/tmp/smoke-deps "$name" python /tmp/smoke.py --base-url http://127.0.0.1:8000
         '''
       }
@@ -55,7 +57,7 @@ pipeline {
       steps {
         sh '''docker image save "modelwatch:jenkins-$BUILD_NUMBER" -o /tmp/"modelwatch-$BUILD_NUMBER.tar"
           trap 'rm -f /tmp/"modelwatch-$BUILD_NUMBER.tar"' EXIT
-          docker run --rm -i --entrypoint /bin/sh aquasec/trivy:0.69.3 -c 'cat > /tmp/image.tar; trivy image --input /tmp/image.tar --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1' < /tmp/"modelwatch-$BUILD_NUMBER.tar"
+          docker run --rm -i -v modelwatch-trivy-cache:/root/.cache/trivy --entrypoint /bin/sh aquasec/trivy:0.69.3 -c 'cat > /tmp/image.tar; trivy image --input /tmp/image.tar --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1' < /tmp/"modelwatch-$BUILD_NUMBER.tar"
         '''
       }
     }

@@ -41,6 +41,8 @@ def walk(page, base_url, password, screenshots):
             expect(page.locator("#batch-score-list")).to_contain_text("%")
             page.get_by_role("button", name="Amount (drift detected)").click()
             if screenshots:
+                page.locator("#charts .bin").last.click()
+                page.evaluate("window.scrollTo(0, 0)")
                 page.screenshot(path=screenshots / "signaltrace-drift.png", full_page=True, animations="disabled")
         if result == "Performance down":
             expect(page.locator("#feature-tabs .shifted")).to_have_count(0)
