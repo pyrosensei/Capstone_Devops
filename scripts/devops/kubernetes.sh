@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 source "$(dirname "$0")/common.sh"
 
-trap 'kube -n modelwatch get events --sort-by=.lastTimestamp >"$evidence/kubernetes-events.txt" 2>&1 || true; kube -n modelwatch logs daemonset/modelwatch-fluentd >"$evidence/fluentd-cluster.log" 2>&1 || true' EXIT
+trap 'capture_cluster; kube -n modelwatch logs daemonset/modelwatch-fluentd >"$evidence/fluentd-cluster.log" 2>&1 || true' EXIT
 prepare_kind
 observer=system:serviceaccount:modelwatch:modelwatch-observer
 test "$(kube auth can-i list pods --as="$observer" -n modelwatch)" = yes

@@ -35,8 +35,10 @@ load_candidate() {
   local tag="$1" revision
   revision="$(candidate_revision)"
   mkdir "$lab/candidate"
-  git archive "$revision" | tar -x -C "$lab/candidate"
+  # Preserve the catalogued permissions so the runtime UID can read the source.
+  git archive "$revision" | tar --same-permissions --no-same-owner -x -C "$lab/candidate"
   docker build --build-arg APP_REVISION="$revision" -t "$tag" "$lab/candidate" >"$evidence/candidate-build.log" 2>&1
+  docker run --rm --entrypoint python "$tag" -c 'import os; import modelwatch.api; assert os.getuid() == 10001'
   kind load docker-image "$tag" --name modelwatch-lab
 }
 
@@ -68,4 +70,16 @@ publish_fixture_change() {
   git -C "$lab/git-client" commit -qm "$message"
   git -C "$lab/git-client" push -q origin HEAD:refs/heads/feat/modelwatch
   git -C "$lab/git-client" rev-parse HEAD
+}
+
+
+capture_cluster() {
+  kube -n modelwatch get events --sort-by=.lastTimestamp >"$evidence/kubernetes-events.txt" 2>&1 || true
+  {
+    kube -n modelwatch get pods -o wide || true
+    kube -n modelwatch get pods -l app=modelwatch -o name | while read -r pod; do
+      kube -n modelwatch logs "$pod" --prefix=true || true
+      kube -n modelwatch logs "$pod" --prefix=true --previous || true
+    done
+  } >"$evidence/application-pods.log" 2>&1 || true
 }

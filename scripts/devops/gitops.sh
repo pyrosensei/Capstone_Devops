@@ -4,7 +4,7 @@ source "$(dirname "$0")/common.sh"
 prepare_kind
 load_candidate modelwatch:gitops-candidate
 serve_fixture kind
-trap 'kube -n argocd get app modelwatch -o yaml >"$evidence/argocd-application.yml" 2>&1 || true; kube -n argocd get pods -o wide >"$evidence/argocd-pods.txt" 2>&1 || true; kill "$git_server_pid" 2>/dev/null || true' EXIT
+trap 'capture_cluster; kube -n argocd get app modelwatch -o yaml >"$evidence/argocd-application.yml" 2>&1 || true; kube -n argocd get pods -o wide >"$evidence/argocd-pods.txt" 2>&1 || true; kill "$git_server_pid" 2>/dev/null || true' EXIT
 curl --retry 3 -fsSL https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.3/manifests/core-install.yaml -o "$lab/argo-core.yaml"
 kube create namespace argocd
 kube apply -n argocd --server-side --force-conflicts -f "$lab/argo-core.yaml"
