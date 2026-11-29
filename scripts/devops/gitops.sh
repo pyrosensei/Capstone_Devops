@@ -10,6 +10,8 @@ kube create namespace argocd
 kube apply -n argocd --server-side --force-conflicts -f "$lab/argo-core.yaml"
 kube -n argocd rollout status deploy/argocd-repo-server --timeout=240s
 kube -n argocd rollout status statefulset/argocd-application-controller --timeout=240s
+kubectl create --dry-run=client -f gitops/argocd/project.yaml -o json \
+  | jq --arg git "$git_url" '.spec.sourceRepos=[$git]' | kube apply -f -
 kubectl create --dry-run=client -f gitops/argocd/application.yaml -o json \
   | jq --arg git "$git_url" '.spec.source.repoURL=$git' | kube apply -f -
 
@@ -17,6 +19,10 @@ verify_sync() {
   local revision="$1" application="$2" result ready
   for _ in $(seq 1 100); do
     result="$(kube -n argocd get app modelwatch -o json)"
+    if jq -e 'any(.status.conditions[]?; .type == "InvalidSpecError")' <<< "$result" >/dev/null; then
+      jq -c '.status.conditions' <<< "$result"
+      return 1
+    fi
     if jq -e --arg sha "$revision" '.status.sync.revision == $sha and .status.sync.status == "Synced" and .status.health.status == "Healthy"' <<< "$result" >/dev/null; then
       jq -c '{revision:.status.sync.revision,sync:.status.sync.status,health:.status.health.status}' <<< "$result"
       ready="$(kube -n modelwatch exec deploy/modelwatch -- python -c 'import urllib.request; print(urllib.request.urlopen("http://modelwatch/health/ready", timeout=5).read().decode())')"

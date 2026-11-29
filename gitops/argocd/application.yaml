@@ -4,7 +4,7 @@ metadata:
   name: modelwatch
   namespace: argocd
 spec:
-  project: default
+  project: modelwatch
   source:
     repoURL: https://github.com/pyrosensei/Capstone_Devops.git
     targetRevision: feat/modelwatch
