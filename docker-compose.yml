@@ -25,6 +25,7 @@ services:
     profiles: [observability]
     volumes:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alert-rules.yml:/etc/prometheus/alert-rules.yml:ro
       - ${MODELWATCH_METRICS_FILE:-./monitoring/secrets/metrics_token}:/run/secrets/metrics_token:ro
     ports:
       - "127.0.0.1:9095:9090"

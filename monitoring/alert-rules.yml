@@ -1,54 +1,23 @@
 groups:
-  - name: devplane.rules
+  - name: modelwatch
     rules:
-      - alert: DevPlaneApiDown
-        expr: up{job="devplane-api"} == 0
+      - alert: SignalTraceApiUnavailable
+        expr: up{job="modelwatch"} == 0
         for: 1m
-        labels:
-          severity: critical
+        labels: {severity: critical}
         annotations:
-          summary: "DevPlane API is not scrapeable"
-          description: "Prometheus cannot reach the DevPlane /metrics endpoint."
-
-      - alert: DevPlaneHighErrorRate
+          summary: "SignalTrace API metrics cannot be scraped"
+      - alert: SignalTraceHighErrorRate
         expr: |
-          sum(rate(devplane_http_requests_total{status=~"5.."}[5m]))
-            /
-          clamp_min(sum(rate(devplane_http_requests_total[5m])), 0.001)
-            > 0.05
+          sum(rate(modelwatch_http_requests_total{status=~"5.."}[5m]))
+            / clamp_min(sum(rate(modelwatch_http_requests_total[5m])), 0.001) > 0.05
         for: 5m
-        labels:
-          severity: warning
+        labels: {severity: warning}
         annotations:
-          summary: "DevPlane 5xx error rate above 5%"
-          description: "More than 5% of requests have failed for five minutes."
-
-      - alert: DevPlaneSlowRequests
-        expr: |
-          histogram_quantile(
-            0.95,
-            sum(rate(devplane_http_request_duration_seconds_bucket[5m])) by (le)
-          ) > 1
+          summary: "SignalTrace 5xx rate is above 5%"
+      - alert: SignalTraceSlowRequests
+        expr: histogram_quantile(0.95, sum by (le) (rate(modelwatch_request_seconds_bucket[5m]))) > 1
         for: 10m
-        labels:
-          severity: warning
+        labels: {severity: warning}
         annotations:
-          summary: "DevPlane p95 latency above 1s"
-          description: "p95 request latency has exceeded one second for ten minutes."
-
-      - alert: DevPlaneDeploymentFailures
-        expr: increase(devplane_deployments_total{status="failed"}[15m]) > 0
-        labels:
-          severity: warning
-        annotations:
-          summary: "A DevPlane deployment failed"
-          description: "Check the deployment logs in the control plane."
-
-      - alert: DevPlaneEnvironmentStuckProvisioning
-        expr: devplane_environments{status="provisioning"} > 3
-        for: 15m
-        labels:
-          severity: warning
-        annotations:
-          summary: "Multiple environments stuck provisioning"
-          description: "More than three environments have been provisioning for 15 minutes."
+          summary: "SignalTrace p95 latency is above one second"
