@@ -1,69 +1,8 @@
-# Deployment strategy
+# Real rollout and traffic switching
 
-## Rolling update (default)
+Use a throwaway kind cluster using ModelWatch’s manifests. With blue running, build a second image with a different `APP_REVISION`, tag it `modelwatch:candidate` and load it into the same kind cluster. `/health/ready` returns the image’s revision.
 
-`kubernetes/base/deployment-api.yaml` uses a rolling update with `maxUnavailable: 0` and `maxSurge: 1`. With two API replicas, at least one pod remains ready during a normal rollout.
-
-```powershell
-kubectl -n devplane set image deploy/devplane-api api=devplane-api:local
-kubectl -n devplane rollout status deploy/devplane-api
-kubectl -n devplane rollout undo deploy/devplane-api
-```
-
-## Blue-green
-
-The main Service selects `app=devplane-api, version=blue`. Two color-specific Services are also provided:
-
-- `devplane-api-blue` selects `version=blue`.
-- `devplane-api-green` selects `version=green`.
-
-Switch live traffic to green:
-
-```powershell
-kubectl -n devplane patch svc devplane-api --type merge --patch-file kubernetes/blue-green/select-green.json
-```
-
-Roll back by switching the selector back to blue:
-
-```powershell
-kubectl -n devplane patch svc devplane-api --type merge --patch-file kubernetes/blue-green/select-blue.json
-```
-
-The base manifests ship the blue Deployment only. To demonstrate green, create a second Deployment with `version: green` (or copy and relabel the API Deployment), scale it up, verify it, and then move the Service selector. The in-app deployment record stores `strategy: blue-green` so the control plane shows which strategy was requested.
-
-## Canary
-
-The canary is a separate track so it cannot receive traffic through the primary Service:
-
-- `kubernetes/overlays/canary/canary.yaml` defines a `devplane-api-canary` Deployment labeled `version: canary`, a matching Service, and a second Ingress.
-- The canary Ingress uses `nginx.ingress.kubernetes.io/canary: "true"` and `canary-weight: "10"`.
-- NGINX sends roughly 10% of matching traffic to the canary Service.
-
-Build and apply:
-
-```powershell
-docker build -t devplane-api:canary .
-kind load docker-image devplane-api:canary --name devplane-kind
-kubectl apply -k kubernetes/overlays/canary
-```
-
-Inspect:
-
-```powershell
-kubectl -n devplane get deploy,svc,ingress | Select-String canary
-kubectl -n devplane logs deploy/devplane-api-canary --tail=50
-```
-
-Remove the canary:
-
-```powershell
-kubectl delete -f kubernetes/overlays/canary/canary.yaml
-```
-
-## Strategy recorded by the control plane
-
-Deployments accept `rolling`, `blue-green`, or `canary`. The control plane records the requested strategy, status, version, and rollback state. The cluster manifests separately define how traffic is actually routed. The demo does not claim that the API performs a real Kubernetes rollout.
-
-## Rollback behavior in the API
-
-`POST /api/v1/deployments/{id}/rollback` creates a new deployment record pointing at the previous successful version and marks it as a rollback. This gives the platform an auditable release history independent of `kubectl rollout undo`.
+1. Scale blue to two replicas and check the ready pods.
+2. Set deployment `modelwatch` container `api` to `modelwatch:candidate`, wait for `kubectl -n modelwatch rollout status deploy/modelwatch` and query readiness. Run `kubectl -n modelwatch rollout undo deploy/modelwatch` and check readiness returns the preceding revision.
+3. Apply `kubernetes/strategies/green.yaml` and `preview-service.yaml`. Check the green Service’s revision before switching production traffic with `kubectl -n modelwatch patch svc modelwatch --type=merge -p '{"spec":{"selector":{"slot":"green"}}}'`. Check the main Service now reaches green, then restore blue.
+4. Apply `canary-service.yaml`. The canary Service selects both versions. With three ready blue pods and one green pod, make repeated independent requests from inside the cluster and count revisions. Endpoint ratios do not guarantee exact request fractions. Existing connections may stick to a pod. This lab strategy is separate from ingress-weighted production routing.

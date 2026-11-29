@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ModelWatch — Fraud model monitoring</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<header><a class="brand" href="#overview"><span class="logo" aria-hidden="true">◈</span> ModelWatch</a><a href="/docs">API reference ↗</a></header>
+<div class="shell">
+<nav aria-label="Sections">
+<a href="#overview">Overview</a><a href="#demo">Demo Lab</a><a href="#drift">Drift Explorer</a>
+<a href="#predict">Live Prediction</a><a href="#model">Model Information</a><a href="#system">System Health</a>
+</nav>
+<main>
+<section id="overview">
+<div class="intro">
+<p class="eyebrow">FRAUD MODEL MONITORING</p>
+<h1>Spot the shift.</h1>
+<p>See when transactions change, which features moved, and whether known fraud outcomes show a drop in performance.</p>
+<a class="button primary" href="#demo">Open Demo Lab →</a>
+</div>
+<div class="tiles">
+<article><span>Current batch</span><strong id="health">Reference view</strong><small id="source">Run a scenario to compare data</small></article>
+<article><span>Reference F1</span><strong id="reference-f1">—</strong><small>Held-out labeled transactions</small></article>
+<article><span>Current F1</span><strong id="current-f1">—</strong><small id="f1-note">Ground-truth labels required</small></article>
+<article><span>Flagged transactions</span><strong id="flagged">—</strong><small id="predictions">No current batch</small></article>
+</div>
+</section>
+<section id="demo">
+<div class="heading"><div><h2>Demo Lab</h2><p>Reproducible synthetic transactions and real model results.</p></div><button type="button" id="reset">Reset view</button></div>
+<div class="scenarios">
+<article><span class="pill good">A · Baseline</span><h3>Healthy data</h3><p>Fresh transactions from the original data generator.</p><button type="button" data-scenario="healthy">Run healthy batch</button></article>
+<article><span class="pill warn">B · Input shift</span><h3>Data drift</h3><p>Transaction amounts and frequency rise.</p><button type="button" data-scenario="drift">Run drift batch</button></article>
+<article><span class="pill bad">C · Outcome shift</span><h3>Performance drop</h3><p>A new synthetic fraud pattern tests the original model.</p><button type="button" data-scenario="degraded">Run degradation batch</button></article>
+</div>
+<form id="upload" class="upload">
+<div><label for="csv">D · Compare your CSV</label><p>Up to 5,000 rows or 1 MB. Include <code>is_fraud</code> to measure performance. Use data you are authorized to share.</p><a href="/api/sample/healthy">Download example CSV ↗</a></div>
+<div><input id="csv" type="file" accept=".csv,text/csv" required><select id="policy-select" aria-label="Drift policy"><option value="">Default drift policy</option></select><button class="primary">Analyze CSV</button></div>
+</form>
+<p class="status" id="activity" role="status" aria-live="polite"></p>
+</section>
+<section id="drift">
+<div class="heading"><div><h2>Drift Explorer</h2><p>Reference and current sample distributions.</p></div></div>
+<p id="notice" class="note">Run a Demo Lab scenario or upload compatible data to see feature comparisons.</p>
+<div id="charts" class="scenarios"></div>
+<details class="note" id="batch-scores" hidden><summary>First 12 prediction scores</summary><p id="batch-score-list"></p></details>
+<h3>Evaluation comparison</h3><div class="table-scroll"><table><thead><tr><th scope="col">Metric</th><th scope="col">Reference</th><th scope="col">Current</th></tr></thead><tbody id="evaluation"></tbody></table></div>
+<p id="confusion" class="note"></p>
+</section>
+<section id="predict">
+<div class="heading"><div><h2>Live Prediction</h2><p>Score one transaction against the trained model.</p></div></div>
+<form id="transaction" class="predict">
+<label>Amount<input name="amount" type="number" min="0" max="100000" step="any" value="215" required></label>
+<label>Transactions in 24 hours<input name="transactions_24h" type="number" min="0" max="500" value="8" required></label>
+<label>Account age in days<input name="account_age_days" type="number" min="0" max="30000" value="180" required></label>
+<label>Distance in km<input name="distance_km" type="number" min="0" max="20000" step="any" value="27" required></label>
+<button class="primary">Score transaction</button>
+</form>
+<p id="prediction-result" class="status" role="status"></p>
+</section>
+<section id="model">
+<h2>Model Information</h2>
+<div class="note"><p id="model-meta">Loading model details…</p><p>The scaler and logistic regression fit on the training split only. Reference metrics and distributions use a separate held-out split. These synthetic results show how monitoring works and should never drive real financial decisions.</p><p>CSV fields: <code>amount, transactions_24h, account_age_days, distance_km</code>, with optional binary <code>is_fraud</code>.</p></div>
+</section>
+<details class="note" id="policy-admin">
+<summary>Operator tools · saved drift policies</summary>
+<p>Available in the lab deployment when persistent policy storage is configured.</p>
+<form id="operator"><label>Operator password <input type="password" name="password" autocomplete="current-password" required></label> <button>Sign in</button></form>
+<form id="policy-form" hidden>
+<label>Name <input name="name" maxlength="80" required></label>
+<label>p-value threshold <input name="alpha" type="number" min="0.0001" max="0.05" step="any" value="0.01" required></label>
+<label>Minimum KS <input name="minimum_effect" type="number" min="0.01" max="1" step="any" value="0.1" required></label>
+<button>Save new policy</button><button id="update-policy" type="button">Update selected</button><button id="delete-policy" type="button">Delete selected</button>
+</form>
+<p id="policy-status" class="status" role="status"></p>
+</details>
+<section id="system">
+<div class="heading"><div><h2>System Health</h2><p>Live metrics for the process serving this request.</p></div><button id="refresh" type="button">Refresh</button></div>
+<div class="tiles" id="system-metrics"></div>
+</section>
+</main>
+</div>
+<footer>ModelWatch · ENSP461 DevOps capstone</footer>
+</body>
+</html>

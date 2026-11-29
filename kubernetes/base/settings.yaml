@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: modelwatch-settings
+data:
+  POLICY_DB: /data/policies.sqlite
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: modelwatch-policies
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 128Mi

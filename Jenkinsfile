@@ -1,189 +1,91 @@
 pipeline {
   agent any
-
+  triggers { pollSCM('* * * * *') }
+  options { skipDefaultCheckout(); timestamps(); disableConcurrentBuilds() }
   parameters {
-    string(name: 'IMAGE_REGISTRY', defaultValue: '', description: 'Optional registry, e.g. registry.example.com/team')
-    booleanParam(name: 'DEPLOY_TO_K8S', defaultValue: false, description: 'Deploy the built image to the current kubectl context')
-    string(name: 'K8S_OVERLAY', defaultValue: 'kubernetes/overlays/dev', description: 'Kustomize overlay to apply')
+    string(name: 'REGISTRY_IMAGE', defaultValue: '', description: 'Optional qualified image name')
+    string(name: 'REGISTRY_URL', defaultValue: 'https://ghcr.io', description: 'Registry login URL')
+    booleanParam(name: 'DEPLOY', defaultValue: false, description: 'Deploy the published tag to the ModelWatch namespace')
+    booleanParam(name: 'SCAN_IMAGE', defaultValue: true, description: 'Run Trivy on the image')
   }
-
-  environment {
-    IMAGE = "devplane-api"
-    TAG = "${env.BUILD_NUMBER}"
-  }
-
-  options {
-    timestamps()
-    ansiColor('xterm')
-    timeout(time: 45, unit: 'MINUTES')
-    buildDiscarder(logRotator(numToKeepStr: '20', artifactNumToKeepStr: '10'))
-    disableConcurrentBuilds()
-    skipDefaultCheckout()
-  }
-
   stages {
-    stage('Checkout') {
+    stage('Checkout') { steps { checkout scm } }
+    stage('Install') {
       steps {
-        checkout scm
-        sh 'git rev-parse HEAD'
-      }
-    }
-
-    stage('Setup Python (conda/pip)') {
-      steps {
-        sh '''
-          set -eux
-          if command -v conda >/dev/null 2>&1; then
-            . "$(conda info --base)/etc/profile.d/conda.sh"
-            conda activate capstone_devops 2>/dev/null || {
-              conda create -n capstone_devops python=3.11 -y
-              conda activate capstone_devops
-            }
-            python -m pip install --upgrade pip
-            pip install -r requirements-dev.txt
-          else
-            python3 -m venv .venv
-            . .venv/bin/activate
-            python -m pip install --upgrade pip
-            pip install -r requirements-dev.txt
-          fi
+        sh '''python3 -m venv .venv
+          .venv/bin/pip install -r requirements.lock -r requirements-dev.txt
         '''
       }
     }
-
-    stage('Lint') {
+    stage('Quality and coverage') {
       steps {
-        sh '''
-          set -e
-          if command -v conda >/dev/null 2>&1; then
-            . "$(conda info --base)/etc/profile.d/conda.sh"
-            conda activate capstone_devops
-          else
-            . .venv/bin/activate
-          fi
-          ruff check app tests worker scripts/local_demo.py scripts/smoke.py
+        sh '''.venv/bin/ruff check modelwatch tests scripts/smoke.py scripts/browser_demo.py
+          .venv/bin/python -m pytest --cov=modelwatch --cov-report=xml --junitxml=junit.xml
         '''
       }
+      post { always { junit allowEmptyResults: true, testResults: 'junit.xml' } }
     }
-
-    stage('Tests + coverage') {
+    stage('SonarQube') {
+      when { expression { env.SONAR_HOST_URL?.trim() } }
       steps {
-        sh '''
-          set -e
-          mkdir -p reports
-          if command -v conda >/dev/null 2>&1; then
-            . "$(conda info --base)/etc/profile.d/conda.sh"
-            conda activate capstone_devops
-          else
-            . .venv/bin/activate
-          fi
-          pytest --cov=app --cov-report=term --cov-report=xml --junitxml=reports/junit.xml
-        '''
-      }
-      post {
-        always {
-          junit testResults: 'reports/junit.xml', allowEmptyResults: true
+        withSonarQubeEnv('SonarQube') {
+          sh 'sonar-scanner'
         }
       }
     }
-
-    stage('SonarQube (optional)') {
-      when { expression { return env.SONAR_HOST_URL?.trim() } }
+    stage('Build and smoke') {
       steps {
-        withSonarQubeEnv('SonarQube') {
-          sh '''
-            if command -v sonar-scanner >/dev/null 2>&1; then
-              sonar-scanner \
-                -Dsonar.projectKey=devplane \
-                -Dsonar.sources=app \
-                -Dsonar.tests=tests \
-                -Dsonar.python.coverage.reportPaths=coverage.xml
-            else
-              echo "sonar-scanner not installed; skipping (see docs/jenkins-setup.md)"
-            fi
+        sh '''set -eu
+          docker build --build-arg APP_REVISION="$(git rev-parse HEAD)" -t "modelwatch:jenkins-$BUILD_NUMBER" .
+          name="modelwatch-jenkins-$BUILD_NUMBER"
+          docker run -d --name "$name" "modelwatch:jenkins-$BUILD_NUMBER"
+          trap 'docker rm -f "$name" >/dev/null' EXIT
+          docker cp scripts/smoke.py "$name:/tmp/smoke.py"
+          for i in $(seq 1 30); do
+            if docker exec "$name" python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready')"; then break; fi
+            sleep 2
+          done
+          docker exec "$name" python -m pip install --quiet --target /tmp/smoke-deps httpx
+          docker exec -e PYTHONPATH=/tmp/smoke-deps "$name" python /tmp/smoke.py --base-url http://127.0.0.1:8000
+        '''
+      }
+    }
+    stage('Image scan') {
+      when { expression { params.SCAN_IMAGE != false } }
+      steps {
+        sh '''docker image save "modelwatch:jenkins-$BUILD_NUMBER" -o /tmp/"modelwatch-$BUILD_NUMBER.tar"
+          trap 'rm -f /tmp/"modelwatch-$BUILD_NUMBER.tar"' EXIT
+          docker run --rm -i --entrypoint /bin/sh aquasec/trivy:0.69.3 -c 'cat > /tmp/image.tar; trivy image --input /tmp/image.tar --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1' < /tmp/"modelwatch-$BUILD_NUMBER.tar"
+        '''
+      }
+    }
+    stage('Publish image') {
+      when { expression { params.REGISTRY_IMAGE?.trim() } }
+      steps {
+        withCredentials([usernamePassword(credentialsId: 'modelwatch-registry', usernameVariable: 'REG_USER', passwordVariable: 'REG_PASS')]) {
+          sh '''set +x
+            cfg=$(mktemp -d)
+            export DOCKER_CONFIG="$cfg"
+            trap 'rm -rf "$cfg"' EXIT
+            printf '%s' "$REG_PASS" | docker login "$REGISTRY_URL" -u "$REG_USER" --password-stdin
+            tag=$(git rev-parse HEAD)
+            docker tag "modelwatch:jenkins-$BUILD_NUMBER" "$REGISTRY_IMAGE:$tag"
+            docker push "$REGISTRY_IMAGE:$tag"
           '''
         }
       }
     }
-
-    stage('Docker build') {
+    stage('Deploy to Kubernetes') {
+      when { expression { params.DEPLOY } }
       steps {
-        sh '''
-          set -eux
-          docker build \
-            -t ${IMAGE}:${TAG} \
-            -t ${IMAGE}:latest \
-            .
-        '''
-      }
-    }
-
-    stage('Image scan') {
-      steps {
-        sh '''
-          if command -v trivy >/dev/null 2>&1; then
-            TRIVY_EXIT_CODE=${TRIVY_EXIT_CODE:-1}
-            trivy image --severity HIGH,CRITICAL --exit-code "$TRIVY_EXIT_CODE" --no-progress ${IMAGE}:${TAG}
-          else
-            echo "trivy not installed; image scan skipped (install trivy to enforce the gate)"
-          fi
-        '''
-      }
-    }
-
-    stage('Push / tag') {
-      steps {
-        sh '''
-          set -eu
-          if [ -n "${IMAGE_REGISTRY:-}" ]; then
-            REF="${IMAGE_REGISTRY}/${IMAGE}:${TAG}"
-            docker tag ${IMAGE}:${TAG} "${REF}"
-            docker push "${REF}"
-          else
-            echo "No IMAGE_REGISTRY supplied; keeping local tags ${IMAGE}:${TAG} and ${IMAGE}:latest"
-          fi
-        '''
-      }
-    }
-
-    stage('Deploy to Kubernetes (optional)') {
-      when { expression { return params.DEPLOY_TO_K8S } }
-      steps {
-        sh '''
-          set -eux
-          if ! kubectl -n devplane get secret devplane-secrets >/dev/null 2>&1; then
-            echo "devplane-secrets is missing; run scripts/kind-up first or create the Secret" >&2
-            exit 1
-          fi
-          IMAGE_REF="${IMAGE_REGISTRY:+${IMAGE_REGISTRY}/}${IMAGE}:${TAG}"
-          CONTEXT="$(kubectl config current-context)"
-          if [ "$CONTEXT" = kind-devplane-kind ] && command -v kind >/dev/null 2>&1; then
-            IMAGE_REF="${IMAGE}:${TAG}"
-            kind load docker-image "$IMAGE_REF" --name devplane-kind
-          elif [ -z "${IMAGE_REGISTRY:-}" ]; then
-            echo "Set IMAGE_REGISTRY for deployment outside the local devplane-kind cluster" >&2
-            exit 1
-          fi
-          kubectl apply -k "$K8S_OVERLAY"
-          kubectl -n devplane set image deploy/devplane-api api="$IMAGE_REF"
-          kubectl -n devplane set image deploy/devplane-worker worker="$IMAGE_REF"
-          kubectl -n devplane rollout status deploy/devplane-postgres --timeout=180s
-          kubectl -n devplane rollout status deploy/devplane-api --timeout=180s
-          kubectl -n devplane rollout status deploy/devplane-worker --timeout=180s
+        sh '''set -eu
+          test -n "${REGISTRY_IMAGE:-}"
+          tag=$(git rev-parse HEAD)
+          kubectl -n modelwatch set image deploy/modelwatch api="$REGISTRY_IMAGE:$tag"
+          kubectl -n modelwatch rollout status deploy/modelwatch --timeout=120s
         '''
       }
     }
   }
-
-  post {
-    success {
-      sh 'python3 scripts/notify_stub.py || true'
-    }
-    failure {
-      sh 'python3 scripts/notify_stub.py || true'
-    }
-    always {
-      archiveArtifacts artifacts: 'coverage.xml, reports/junit.xml', allowEmptyArchive: true
-    }
-  }
+  post { always { archiveArtifacts artifacts: 'coverage.xml,junit.xml', allowEmptyArchive: true } }
 }

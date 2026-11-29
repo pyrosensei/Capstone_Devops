@@ -1,14 +1,13 @@
 [project]
-name = "devplane"
+name = "modelwatch"
 version = "1.0.0"
-description = "DevPlane - self-hosted internal developer platform control plane"
+description = "ModelWatch fraud inference and drift analysis"
 requires-python = ">=3.11"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-q --strict-markers"
-asyncio_mode = "auto"
 filterwarnings = [
   "ignore::DeprecationWarning",
 ]

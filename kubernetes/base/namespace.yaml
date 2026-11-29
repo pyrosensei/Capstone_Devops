@@ -1,6 +1,4 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: devplane
-  labels:
-    app.kubernetes.io/part-of: devplane
+  name: modelwatch

@@ -1,41 +1,17 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: devplane
+  name: modelwatch
   namespace: argocd
-  finalizers:
-    - resources-finalizer.argocd.argoproj.io
 spec:
   project: default
   source:
-    # Public repository: Argo CD clones it anonymously, no credentials required.
     repoURL: https://github.com/pyrosensei/Capstone_Devops.git
-    targetRevision: main
-    path: kubernetes/overlays/dev
+    targetRevision: feat/modelwatch
+    path: kubernetes/base
   destination:
     server: https://kubernetes.default.svc
-    namespace: devplane
-  # The HPA owns the API replica count; Argo CD must not fight it.
-  ignoreDifferences:
-    - group: apps
-      kind: Deployment
-      namespace: devplane
-      name: devplane-api
-      jqPathExpressions:
-        - .spec.replicas
+    namespace: modelwatch
   syncPolicy:
-    automated:
-      prune: true
-      selfHeal: true
-    syncOptions:
-      - CreateNamespace=true
-      - ServerSideApply=true
-      - PruneLast=true
-      # Do not apply the ignored .spec.replicas field: the HPA owns it.
-      - RespectIgnoreDifferences=true
-    retry:
-      limit: 5
-      backoff:
-        duration: 10s
-        factor: 2
-        maxDuration: 3m
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [CreateNamespace=true]
