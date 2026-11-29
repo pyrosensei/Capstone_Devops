@@ -47,6 +47,7 @@ pipeline {
             sleep 2
           done
           .venv/bin/pip install --quiet --target "$smoke_deps" httpx
+          chmod 755 "$smoke_deps"
           docker cp "$smoke_deps" "$name:/tmp/smoke-deps"
           docker exec -e PYTHONPATH=/tmp/smoke-deps "$name" python /tmp/smoke.py --base-url http://127.0.0.1:8000
         '''
