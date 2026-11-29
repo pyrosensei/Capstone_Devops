@@ -18,6 +18,8 @@ See `docs/evidence/verification.md` and `docs/study/phases.md` for evidence and 
 
 Windows-mounted WSL worktrees can make Ansible ignore implicitly loaded config. Set `ANSIBLE_CONFIG=$PWD/ansible/ansible.cfg` and pass `-i ansible/inventory.ini`. Docker Desktop may require a private config without the broken Windows credential helper. Run browser, Jenkins, Kubernetes and heavy scanners sequentially if RAM is short. SCM run #4 at `1fa786e` reached the real Trivy gate after passing smoke. Its failure was seven high findings in OS/embedded packaging tools. Do not confuse a runner network failure, an earlier DevPlane run, or configured manifests with proof of ModelWatch operation.
 
-## Remote lab migration
+## Remote DevOps verification
 
-Run resource-intensive phases from a private Codespace with the [Codespaces lab guide](docs/codespaces-lab.md). The active branch and local checkout are preserved. GitHub Actions on standard hosted runners continues to check Docker and application changes. CLI device authorization added the `codespace` scope. The list is empty. The repository offers `standardLinux32gb` (4 cores, 16 GB RAM, 32 GB disk) and `basicLinux32gb` (2 cores, 8 GB RAM). The paid-use stop and included usage are pending account confirmation. No Codespace was started at this checkpoint. The local Docker Desktop engine was off when checked. Keep the public site paused and keep remote infrastructure ports private.
+Codespaces was abandoned at the owner's request. GitHub reported the 4-core lab in `Shutdown` on 2026-11-29 at 23:38 IST. Its startup failures and the stopped state are recorded in `docs/evidence/verification.md`.
+
+The active verification path is `.github/workflows/devops-verification.yml`. The five jobs run independently on GitHub-hosted Linux runners. They upload evidence under the `devops-*` artifact names. Scripts live in `scripts/devops/`. The Jenkins and Argo CD checks use isolated Git remotes and authenticated or read-only local endpoints. The normal application CI remains a separate check. Public deployment stays paused.
