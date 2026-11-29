@@ -34,6 +34,7 @@ a:hover { color: var(--accent); }
 button, .button, input, select { font: inherit; }
 button, .button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 13px; min-height: 39px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); cursor: pointer; text-decoration: none; white-space: nowrap; font-weight: 600; transition: background .15s, border-color .15s; }
 button:hover, .button:hover { border-color: #9aa8c1; background: #f9faff; color: var(--ink); }
+button:active, .button:active { transform: translateY(1px) scale(.985); }
 button:disabled { opacity: .55; cursor: wait; }
 .primary { background: linear-gradient(135deg, #4a5fd9, var(--accent-dark)); color: #fff; border-color: var(--accent-dark); box-shadow: 0 4px 12px #28399d33; }
 .primary:hover { background: linear-gradient(135deg, #3b4fc6, #23327f); color: #fff; }
