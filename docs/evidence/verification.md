@@ -32,3 +32,22 @@ Public deployment is paused at the owner’s request. Terraform initialization, 
 - `promtool check rules` validated all three new SignalTrace alerts. The local review did not execute live alert firing.
 - The optional Codespace was provisioned on the approved four-core machine. Its builds hit a disk-space error, then an unrelated Yarn signing-key error. After rebuilding with fixes for both, the GitHub CLI SSH server still failed to start. No DevOps phase was credited to that Codespace. GitHub confirmed `Shutdown` at 23:38 IST on 2026-11-29.
 - The public standard-runner [migration commit check](https://github.com/pyrosensei/Capstone_Devops/actions/runs/46290400939) passed at `5e4ff16`. Both `kubectl kustomize kubernetes/base` and `kubectl kustomize gitops/overlays/lab` rendered successfully and produced identical resources for the baseline tag. This confirms render-time compatibility, separate from live Argo reconciliation.
+
+
+## Final GitHub Actions evidence
+
+All five jobs in [run 46294884989](https://github.com/pyrosensei/Capstone_Devops/actions/runs/46294884989) passed at application checkout `35c8e77a9d916774ead16f1f8ffaafa6b550d404`. The job summaries and downloadable artifacts preserve the run logs.
+
+| Check | Verified result |
+| --- | --- |
+| [Jenkins SCM and pipeline](https://github.com/pyrosensei/Capstone_Devops/actions/runs/46294884989/job/141446490674) | Unauthenticated access returned HTTP 403. The seed succeeded. A real commit push to the private Git fixture triggered build #2 with cause “Started by an SCM change,” checkout `fa2b6e28972df925510a5031e62a1054b12e582b`, 16 passing tests and 95.71% statement coverage. Docker smoke and Trivy passed. Evidence includes JUnit, coverage XML and console logs. |
+| [Terraform, Ansible and Kubernetes](https://github.com/pyrosensei/Capstone_Devops/actions/runs/46294884989/job/141446490468) | Terraform applied one resource and produced `kind-modelwatch-lab`. Ansible deployed a ready workload using a Bound PVC. The observer could list pods and was denied deletion. Scaling and rolling update served `c522836`; rollback restored `35c8e77`. Blue/green switched to candidate and returned to baseline. The canary Service served 54 baseline and 26 candidate responses. Kubernetes Fluentd captured the real reset request. |
+| [Argo CD GitOps reconciliation](https://github.com/pyrosensei/Capstone_Devops/actions/runs/46294884989/job/141446490741) | The scoped AppProject reached `Synced` and `Healthy` at `35c8e77`. A second commit `a44f5b40531b3fc9990ba5c25e700c4980e80612` changed the image tag in the private Git fixture. Argo CD reached `Synced` and `Healthy` at the new Git revision, and the live API reported candidate source `c522836`. |
+| [Compose, monitoring and logging](https://github.com/pyrosensei/Capstone_Devops/actions/runs/46294884989/job/141446490841) | Real Ansible deployment had zero failed tasks. The non-root API served its full HTTP smoke. The workload sent 74 successful scores and seven intentional 422s. Prometheus scraped the app and loaded all three alert rules. Grafana returned the provisioned eight-panel dashboard. Compose Fluentd delivered an API reset event. The unauthenticated metrics endpoint returned HTTP 401. |
+| [SonarQube analysis](https://github.com/pyrosensei/Capstone_Devops/actions/runs/46294884989/job/141446490825) | SonarQube analyzed the Python source and imported coverage. The analysis completed successfully and its quality gate returned `OK`. |
+
+The Jenkins and GitOps fixtures were private to their runners. Public deployment remains paused. Optional Jenkins registry publishing and the separate release stage were not exercised by this matrix.
+
+## Local development restart
+
+On 2026-11-30, the WSL checkout fast-forward check confirmed it was current with `origin/feat/modelwatch` at `35c8e77`. SignalTrace trained its model and started natively on `http://127.0.0.1:8085` using Python 3.11. Ruff passed, pytest reported 16 passing tests at 96% statement coverage, and the HTTP smoke verified prediction, three scenarios, CSV, reset, and readiness. Both the Linux and Windows clients reached the readiness endpoint. Docker Desktop was off during this native run.

@@ -23,3 +23,10 @@ Windows-mounted WSL worktrees can make Ansible ignore implicitly loaded config. 
 Codespaces was abandoned at the owner's request. GitHub reported the 4-core lab in `Shutdown` on 2026-11-29 at 23:38 IST. Its startup failures and the stopped state are recorded in `docs/evidence/verification.md`.
 
 The active verification path is `.github/workflows/devops-verification.yml`. The five jobs run independently on GitHub-hosted Linux runners. They upload evidence under the `devops-*` artifact names. Scripts live in `scripts/devops/`. The Jenkins and Argo CD checks use isolated Git remotes and authenticated or read-only local endpoints. The normal application CI remains a separate check. Public deployment stays paused.
+
+
+## Verified checkpoint and local development
+
+All five required hosted verification jobs completed successfully in run `46294884989` for `35c8e77`. The evidence log records the exact Jenkins SCM cause and fixture revision, Kubernetes served image revisions and traffic counts, Argo CD Git and application revisions, and the observability and SonarQube results. Downloaded artifacts are cached locally under `/home/pyro/signaltrace-lab/actions/46294884989`.
+
+The owner moved active development back to the local WSL checkout. Run the app at `http://127.0.0.1:8085` with `scripts/run-local.sh`. The local interpreter is `~/.local/state/signaltrace-local/venv/bin/python`. Activate that environment before running the script. For the local operator demo, set `POLICY_DB=~/.local/state/signaltrace-local/policies.sqlite` and load `OPERATOR_PASSWORD` from the private `operator-password` file in the same directory. Docker Desktop is needed only for container exercises. The historical Actions evidence remains available. Public deployment stays paused.
