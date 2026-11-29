@@ -24,3 +24,10 @@ Public deployment is paused at the owner’s request. Terraform initialization, 
 - Jenkins build #4 was automatically triggered by an SCM change at the same `1fa786e` SHA. Coverage and JUnit were archived and the image passed HTTP smoke. Trivy executed and failed the security gate with five high Debian package findings and two high Python tool metadata findings. No registry publish or deployment was part of this lab run.
 - Ansible's local Compose play ran with the explicit inventory. Readiness returned HTTP 200. Recap: ok=5, changed=1, unreachable=0, failed=0, skipped=1. Terraform initialized, validated and applied a saved no-op plan using the existing locally provisioned kind resource and returned context `kind-modelwatch-lab`.
 - The [phase ledger](../study/phases.md) records status by rubric item. Public deployment remains paused.
+
+## Hosted CI and security follow-up
+
+- The completed [GitHub Actions run 46277670863](https://github.com/pyrosensei/Capstone_Devops/actions/runs/46277670863) verified lint, JavaScript syntax, tests and Docker HTTP smoke at `c522836`. Chromium verified the final layout and updated the desktop/mobile browser captures. It exercised both valid upload modes, invalid CSV, all scenarios, inference, reset, and authorized policy creation, update, use, and deletion.
+- Trivy's patched runtime preview scan exited 0 with zero fixable HIGH/CRITICAL findings under that scan policy. The preview image ID was `sha256:92b3e0a05f2052a76189de07dfb7566eccd8c4f9ad929ddbc1527b26039b7c19`. Runtime package remediation landed in `2434b69`. This standalone scan is distinct from a successful SCM-triggered Jenkins build.
+- `promtool check rules` validated all three new SignalTrace alerts. The local review did not execute live alert firing.
+- For private remote verification, see the [Codespaces guide](../codespaces-lab.md). The authenticated CLI reported HTTP 403 and requires the `codespace` scope. A Codespace has not been provisioned. No new paid resources were started.

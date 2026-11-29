@@ -17,3 +17,7 @@ See `docs/evidence/verification.md` and `docs/study/phases.md` for evidence and 
 ## Known operational constraints
 
 Windows-mounted WSL worktrees can make Ansible ignore implicitly loaded config. Set `ANSIBLE_CONFIG=$PWD/ansible/ansible.cfg` and pass `-i ansible/inventory.ini`. Docker Desktop may require a private config without the broken Windows credential helper. Run browser, Jenkins, Kubernetes and heavy scanners sequentially if RAM is short. SCM run #4 at `1fa786e` reached the real Trivy gate after passing smoke. Its failure was seven high findings in OS/embedded packaging tools. Do not confuse a runner network failure, an earlier DevPlane run, or configured manifests with proof of ModelWatch operation.
+
+## Remote lab migration
+
+Run resource-intensive phases from a private Codespace with the [Codespaces lab guide](docs/codespaces-lab.md). The active branch and local checkout are preserved. GitHub Actions on standard hosted runners continues to check Docker and application changes. The current CLI token was rejected by the Codespaces endpoint because it lacks the `codespace` OAuth scope. Device authorization is required to inspect the account's spaces, and the paid-use stop must be confirmed before starting one. No Codespace was started during the blocked attempt. The local Docker Desktop engine was off when checked. Keep the public site paused and keep remote infrastructure ports private.

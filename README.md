@@ -48,3 +48,7 @@ Rebuild the PDFs with ReportLab, Pillow and Pygments installed and run `python s
 ## Attribution
 
 [Jeremy Jordan’s ml-monitoring](https://github.com/jeremyjordan/ml-monitoring) at `7cf0f336bd4cbbfd6587fd24edb84ff84620c26b` informed the FastAPI model-serving structure and supplied the Grafana dashboard, Locust workload and ServiceMonitor starting points. We changed the task, model, features, dashboard panels, PromQL and load-test inputs. The MIT notice is preserved in [docs/LICENSE-ml-monitoring](docs/LICENSE-ml-monitoring). SignalTrace adds synthetic data generation, fraud classification and held-out evaluation, statistical drift, labeled performance checks, CSV validation, operator policies, the browser and infrastructure workflows. The original dashboard screenshots, wine model weights, templates and data are absent from SignalTrace. The frontend takes cues from the gallery’s dark dashboard rail, grouped controls, status dots, and readable fields. The complete Dashboard Sidebar is offered as Pro. SignalTrace uses its own HTML, CSS and JS and genuine monitoring data. [Design gallery](https://designs.here/designs/) · [Gallery license](https://designs.here/licence/)
+
+## Private remote verification
+
+The [Codespaces lab guide](docs/codespaces-lab.md) moves Docker, Jenkins, kind, Argo CD, and other heavy lab work off the laptop. Standard GitHub Actions still runs the application checks. Public deployment remains paused.
