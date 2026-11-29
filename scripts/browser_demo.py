@@ -140,7 +140,13 @@ def main():
         args.screenshot.mkdir(parents=True, exist_ok=True)
     password = args.password_file.read_text().strip() if args.password_file else None
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(channel="msedge" if os.name == "nt" else None)
+        # Headless Linux runners need the sandbox disabled. An explicit binary
+        # is useful where only the chromium headless shell is installed.
+        browser = playwright.chromium.launch(
+            channel="msedge" if os.name == "nt" else None,
+            executable_path=os.getenv("PLAYWRIGHT_CHROMIUM_EXECUTABLE"),
+            args=[] if os.name == "nt" else ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"],
+        )
         desktop = browser.new_page(viewport={"width": 1440, "height": 960})
         walk(desktop, args.url, password, args.screenshot)
         mobile = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True,

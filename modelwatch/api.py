@@ -113,8 +113,9 @@ def create_app(artifact: Path = ARTIFACT) -> FastAPI:
 
     @app.get("/health/ready")
     def ready():
+        revision = os.getenv("APP_REVISION") or os.getenv("RENDER_GIT_COMMIT") or "local"
         return {"status": "ready", "version": app.state.bundle["version"],
-                "revision": os.getenv("APP_REVISION", "local")}
+                "revision": revision}
 
     @app.get("/api/reference")
     def reference():

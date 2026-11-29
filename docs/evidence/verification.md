@@ -15,7 +15,7 @@
 
 ## Deployment and campus rubric gaps
 
-Public deployment is paused at the owner’s request. Terraform initialization, validation and plan succeeded. The isolated kind cluster was created, but the Kubernetes client hit TLS handshake timeouts under workstation memory pressure. Scaling, rollout/undo, blue-green, canary and a Git-driven Argo CD sync cannot be claimed from the manifests. The authenticated Jenkins job was seeded and reached dependency installation. A successful automatically triggered build remains outstanding. The Ansible deployment must be run against the explicit inventory and its actual play recap captured.
+Public deployment was paused at that checkpoint. Terraform initialization, validation and plan succeeded. The isolated kind cluster was created, but the Kubernetes client hit TLS handshake timeouts under workstation memory pressure. Scaling, rollout/undo, blue-green, canary and a Git-driven Argo CD sync could not be claimed from the manifests at that time. The authenticated Jenkins job had been seeded and reached dependency installation. A successful automatically triggered build and the Ansible play recap were still outstanding. These gaps were closed by the hosted evidence below and the public release recorded at the end of this log.
 
 ## SignalTrace workspace checkpoint
 
@@ -23,7 +23,7 @@ Public deployment is paused at the owner’s request. Terraform initialization, 
 - Local pytest rerun passed 16 checks at 96% statement coverage. The runtime image for `2655c856f124c40904cdd1413f207af5552c3ee9` became healthy on loopback and passed the HTTP smoke. The later GitHub Actions run [46276695504](https://github.com/pyrosensei/Capstone_Devops/actions/runs/46276695504) passed lint, unit/API coverage and Docker smoke at `1fa786e32371ce39666bdb67cd23aaa4fdc8cb58`.
 - Jenkins build #4 was automatically triggered by an SCM change at the same `1fa786e` SHA. Coverage and JUnit were archived and the image passed HTTP smoke. Trivy executed and failed the security gate with five high Debian package findings and two high Python tool metadata findings. No registry publish or deployment was part of this lab run.
 - Ansible's local Compose play ran with the explicit inventory. Readiness returned HTTP 200. Recap: ok=5, changed=1, unreachable=0, failed=0, skipped=1. Terraform initialized, validated and applied a saved no-op plan using the existing locally provisioned kind resource and returned context `kind-modelwatch-lab`.
-- The [phase ledger](../study/phases.md) records status by rubric item. Public deployment remains paused.
+- The [phase ledger](../study/phases.md) records status by rubric item. The public release is recorded in the final section.
 
 ## Hosted CI and security follow-up
 
@@ -46,7 +46,7 @@ All five jobs in [run 46294884989](https://github.com/pyrosensei/Capstone_Devops
 | [Compose, monitoring and logging](https://github.com/pyrosensei/Capstone_Devops/actions/runs/46294884989/job/141446490841) | Real Ansible deployment had zero failed tasks. The non-root API served its full HTTP smoke. The workload sent 74 successful scores and seven intentional 422s. Prometheus scraped the app and loaded all three alert rules. Grafana returned the provisioned eight-panel dashboard. Compose Fluentd delivered an API reset event. The unauthenticated metrics endpoint returned HTTP 401. |
 | [SonarQube analysis](https://github.com/pyrosensei/Capstone_Devops/actions/runs/46294884989/job/141446490825) | SonarQube analyzed the Python source and imported coverage. The analysis completed successfully and its quality gate returned `OK`. |
 
-The Jenkins and GitOps fixtures were private to their runners. Public deployment remains paused. Optional Jenkins registry publishing and the separate release stage were not exercised by this matrix.
+The Jenkins and GitOps fixtures were private to their runners. The public release used the application image directly, not those fixtures. Optional Jenkins registry publishing and the separate release stage were not exercised by this matrix.
 
 ## Local development restart
 
