@@ -9,7 +9,7 @@ RUN PYTHONPATH=/install/lib/python3.11/site-packages python -m modelwatch.model
 
 FROM python:3.11-slim-bookworm AS runtime
 ARG APP_REVISION=local
-LABEL org.opencontainers.image.title="ModelWatch"
+LABEL org.opencontainers.image.title="SignalTrace"
 ENV APP_REVISION=$APP_REVISION PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 WORKDIR /app

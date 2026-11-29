@@ -1,88 +1,118 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ModelWatch — Fraud model monitoring</title>
-<link rel="stylesheet" href="/static/style.css">
-<script src="/static/app.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SignalTrace measures what changes around a deployed fraud model and checks its quality when outcomes are available.">
+  <title>SignalTrace | Fraud model monitoring</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
 </head>
 <body>
-<header><a class="brand" href="#overview"><span class="logo" aria-hidden="true">◈</span> ModelWatch</a><a href="/docs">API reference ↗</a></header>
-<div class="shell">
-<nav aria-label="Sections">
-<a href="#overview">Overview</a><a href="#demo">Demo Lab</a><a href="#drift">Drift Explorer</a>
-<a href="#predict">Live Prediction</a><a href="#model">Model Information</a><a href="#system">System Health</a>
-</nav>
-<main>
-<section id="overview">
-<div class="intro">
-<p class="eyebrow">FRAUD MODEL MONITORING</p>
-<h1>Spot the shift.</h1>
-<p>See when transactions change, which features moved, and whether known fraud outcomes show a drop in performance.</p>
-<a class="button primary" href="#demo">Open Demo Lab →</a>
+<a class="skip" href="#workspace">Skip to workspace</a>
+<header class="mobile-top"><a class="brand" href="#overview"><span class="mark" aria-hidden="true">∿</span>SignalTrace</a><button id="menu" aria-controls="rail" aria-expanded="false" type="button">Menu</button></header>
+<aside class="rail" id="rail">
+  <a class="brand rail-brand" href="#overview"><span class="mark" aria-hidden="true">∿</span>SignalTrace</a>
+  <div class="workspace-label">Fraud model workspace</div>
+  <nav aria-label="Workspace">
+    <a href="#overview" data-icon="overview">Overview</a>
+    <a href="#demo" data-icon="demo">Demo Lab</a>
+    <a href="#drift" data-icon="drift">Drift Explorer</a>
+    <a href="#predict" data-icon="predict">Live Prediction</a>
+    <a href="#model" data-icon="model">Model Information</a>
+    <a href="#system" data-icon="system">System Health</a>
+    <a href="#policies" data-icon="policies">Drift Policies</a>
+  </nav>
+  <a class="api-link" href="/docs">API reference <span aria-hidden="true">↗</span></a>
+</aside>
+<div class="canvas" id="workspace" tabindex="-1">
+  <div class="topbar"><span id="crumb">Overview</span><span id="api-state" class="connection">Connecting to API</span></div>
+  <main>
+    <section id="overview" class="view" aria-labelledby="overview-title">
+      <div class="hero">
+        <div><p class="eyebrow">FRAUD MODEL MONITORING</p><h1 id="overview-title">A model can stay online<br>and still miss fraud.</h1>
+        <p>SignalTrace compares new transactions with the model’s reference data and checks how well predictions match known outcomes.</p>
+        <a class="button primary" href="#demo">Open Demo Lab <span aria-hidden="true">→</span></a></div>
+        <dl class="hero-facts"><div><dt>Active model</dt><dd id="hero-model">Loading…</dd></div><div><dt>Decision threshold</dt><dd id="hero-threshold">—</dd></div><div><dt>Reference dataset</dt><dd id="hero-rows">—</dd></div></dl>
+      </div>
+      <div class="heading"><div><h2>Model health</h2><p>Reference evaluation and the latest batch in this browser.</p></div><a class="button" href="#drift">Inspect distributions <span aria-hidden="true">→</span></a></div>
+      <div class="tiles">
+        <article><span>Batch status</span><strong id="health" class="health">Reference view</strong><small id="source">Run a scenario to compare data</small></article>
+        <article><span title="Harmonic mean of precision and recall">Reference F1</span><strong id="reference-f1">—</strong><small>Held-out labeled transactions</small></article>
+        <article><span>Current F1</span><strong id="current-f1">—</strong><small id="f1-note">Ground-truth labels required</small></article>
+        <article><span>Flagged transactions</span><strong id="flagged">—</strong><small id="predictions">No current batch</small></article>
+      </div>
+      <div class="readout" id="overview-insight"><h3>Recommended action</h3><p id="overview-notice">Run a demo to see what changes in the data and how the model scores it.</p></div>
+    </section>
+    <section id="demo" class="view" aria-labelledby="demo-title" hidden>
+      <div class="heading"><div><h1 id="demo-title">Demo Lab</h1><p>Run three reproducible experiments on synthetic transactions, or analyze your own CSV.</p></div><button type="button" id="reset">Reset view</button></div>
+      <div class="scenarios">
+        <article><span class="signal good">Baseline</span><h2>Healthy data</h2><p>Score a fresh batch generated with the same rules as the reference.</p><button type="button" data-scenario="healthy">Run healthy batch</button></article>
+        <article><span class="signal warn">Input shift</span><h2>Data drift</h2><p>See what happens when transactions become larger and more frequent.</p><button type="button" data-scenario="drift">Run drift batch</button></article>
+        <article><span class="signal bad">Outcome shift</span><h2>Performance drop</h2><p>Keep the input distribution familiar while changing which transactions are fraud.</p><button type="button" data-scenario="degraded">Run degradation batch</button></article>
+      </div>
+      <div class="readout" id="lab-result" hidden><h2 id="lab-health">Latest result</h2><p id="lab-notice"></p><a href="#drift" class="button">View analysis <span aria-hidden="true">→</span></a></div>
+      <form id="upload" class="panel upload">
+        <div><h2>Analyze a CSV</h2><p>Up to 5,000 rows and 1 MB. Add binary <code>is_fraud</code> labels to measure performance.</p><details><summary>Required columns and sample files</summary><p><code>amount, transactions_24h, account_age_days, distance_km</code></p><div class="download-list"><a href="/api/sample/healthy">Healthy CSV ↓</a><a href="/api/sample/drift">Drift CSV ↓</a><a href="/api/sample/degraded">Degraded CSV ↓</a></div></details></div>
+        <div class="field-stack"><label for="csv">Transaction file</label><input id="csv" type="file" accept=".csv,text/csv" required><label for="policy-select">Drift policy</label><select id="policy-select"><option value="">Default drift policy</option></select><button class="primary">Analyze CSV</button></div>
+      </form>
+      <p class="status" id="activity" role="status" aria-live="polite"></p>
+    </section>
+    <section id="drift" class="view" aria-labelledby="drift-title" hidden>
+      <div class="heading"><div><h1 id="drift-title">Drift Explorer</h1><p>Compare each feature and the model’s fraud scores using the same reference bins.</p></div><a class="button" href="#demo">Open Demo Lab</a></div>
+      <p id="notice" class="readout">Run a scenario or upload a CSV to compare distributions.</p>
+      <div class="analysis-grid">
+        <div class="panel explorer"><div class="heading inner"><h2>Distributions</h2><div class="legend"><span>Reference</span><span>Current</span></div></div>
+          <div id="feature-tabs" class="segments" role="group" aria-label="Select a distribution"></div><div id="charts"><p class="muted">No current batch.</p></div>
+          <details id="batch-scores" hidden><summary>First 12 prediction scores</summary><p id="batch-score-list"></p></details>
+        </div>
+        <div class="panel comparison"><h2>Evaluation comparison</h2><div class="table-scroll"><table><thead><tr><th scope="col">Metric</th><th scope="col">Reference</th><th scope="col">Current</th></tr></thead><tbody id="evaluation"></tbody></table></div><p id="evaluation-note" class="muted"></p></div>
+      </div>
+      <div class="panel matrix-panel"><h2>Confusion matrices</h2><p>Rows are known outcomes. Columns show how the model classified them at its configured threshold.</p><div id="confusion" class="matrices"></div></div>
+    </section>
+    <section id="predict" class="view" aria-labelledby="predict-title" hidden>
+      <div class="heading"><div><h1 id="predict-title">Live Prediction</h1><p>Score a transaction and see how its estimated fraud probability compares with the decision threshold.</p></div></div>
+      <div class="analysis-grid">
+        <form id="transaction" class="panel predict">
+          <h2>Transaction inputs</h2>
+          <label>Amount<input name="amount" type="number" min="0" max="100000" step="any" value="215" required></label>
+          <label>Transactions in 24 hours<input name="transactions_24h" type="number" min="0" max="500" value="8" required></label>
+          <label>Account age in days<input name="account_age_days" type="number" min="0" max="30000" value="180" required></label>
+          <label>Distance in km<input name="distance_km" type="number" min="0" max="20000" step="any" value="27" required></label>
+          <button class="primary">Score transaction</button>
+        </form>
+        <article class="panel"><h2>Prediction</h2><p id="prediction-result" class="status" role="status">Submit a transaction to calculate its score.</p><div id="risk" hidden><div class="risk-track" id="risk-track"><span></span><i></i></div><div class="axis"><span>0% fraud score</span><span>100%</span></div></div></article>
+      </div>
+    </section>
+    <section id="model" class="view" aria-labelledby="model-title" hidden>
+      <div class="heading"><div><h1 id="model-title">Model Information</h1><p>Training, evaluation and limitations of this educational fraud classifier.</p></div></div>
+      <div class="analysis-grid"><article class="panel"><h2>Model and reference data</h2><p id="model-meta">Loading model details…</p><p>The scaler and logistic regression fit on the training split. A separate held-out split supplies the reference distributions and evaluation results.</p></article>
+      <article class="panel"><h2>Interpreting a score</h2><p>The threshold sets when a transaction is flagged for review. Precision measures how many flagged cases were fraud. Recall measures how many actual fraud cases were caught.</p><p>Synthetic transactions illustrate monitoring. Use verified outcomes and representative data before drawing operational conclusions.</p></article></div>
+    </section>
+    <section id="policies" class="view" aria-labelledby="policies-title" hidden>
+      <div class="heading"><div><h1 id="policies-title">Drift Policies</h1><p>Review saved statistical thresholds. Signed-in operators can create, edit and delete policies.</p></div></div>
+      <div class="analysis-grid">
+        <div class="panel"><h2>Saved policies</h2><p>Choose a saved policy here to edit it, or in Demo Lab to apply it to an uploaded CSV.</p><label for="operator-select">Policy to edit</label><select id="operator-select"><option value="">Choose a policy</option></select><p id="policy-summary" class="muted">Default: p &lt; 0.01 and KS ≥ 0.10.</p></div>
+        <div class="panel" id="policy-admin"><h2>Operator access</h2>
+          <form id="operator" class="field-stack"><label for="operator-password">Operator password</label><input id="operator-password" type="password" name="password" autocomplete="current-password" required><button class="primary">Sign in</button></form>
+          <form id="policy-form" class="field-stack" hidden>
+            <label>Name<input name="name" maxlength="80" required></label>
+            <label>p-value threshold<input name="alpha" type="number" min="0.0001" max="0.05" step="any" value="0.01" required></label>
+            <label>Minimum KS<input name="minimum_effect" type="number" min="0.01" max="1" step="any" value="0.1" required></label>
+            <div class="actions"><button class="primary">Save new policy</button><button id="update-policy" type="button">Update selected</button><button id="delete-policy" type="button" class="danger">Delete selected</button><button id="sign-out" type="button">Sign out</button></div>
+          </form>
+          <p id="policy-status" class="status" role="status"></p>
+        </div>
+      </div>
+    </section>
+    <section id="system" class="view" aria-labelledby="system-title" hidden>
+      <div class="heading"><div><h1 id="system-title">System Health</h1><p>Live totals from the API process handling this request.</p></div><button id="refresh" type="button">Refresh</button></div>
+      <div class="tiles" id="system-metrics"></div>
+      <article class="panel"><h2>Mean request latency snapshots</h2><p>Each bar is the cumulative mean at the time of a browser refresh, in milliseconds.</p><div id="latency-snapshots" class="latency-snapshots" aria-label="Recorded mean latency values"></div></article>
+      <p class="readout" id="system-note">Request counts and average response time accumulate for this process. A restart clears these totals.</p>
+    </section>
+  </main>
 </div>
-<div class="tiles">
-<article><span>Current batch</span><strong id="health">Reference view</strong><small id="source">Run a scenario to compare data</small></article>
-<article><span>Reference F1</span><strong id="reference-f1">—</strong><small>Held-out labeled transactions</small></article>
-<article><span>Current F1</span><strong id="current-f1">—</strong><small id="f1-note">Ground-truth labels required</small></article>
-<article><span>Flagged transactions</span><strong id="flagged">—</strong><small id="predictions">No current batch</small></article>
-</div>
-</section>
-<section id="demo">
-<div class="heading"><div><h2>Demo Lab</h2><p>Reproducible synthetic transactions and real model results.</p></div><button type="button" id="reset">Reset view</button></div>
-<div class="scenarios">
-<article><span class="pill good">A · Baseline</span><h3>Healthy data</h3><p>Fresh transactions from the original data generator.</p><button type="button" data-scenario="healthy">Run healthy batch</button></article>
-<article><span class="pill warn">B · Input shift</span><h3>Data drift</h3><p>Transaction amounts and frequency rise.</p><button type="button" data-scenario="drift">Run drift batch</button></article>
-<article><span class="pill bad">C · Outcome shift</span><h3>Performance drop</h3><p>A new synthetic fraud pattern tests the original model.</p><button type="button" data-scenario="degraded">Run degradation batch</button></article>
-</div>
-<form id="upload" class="upload">
-<div><label for="csv">D · Compare your CSV</label><p>Up to 5,000 rows or 1 MB. Include <code>is_fraud</code> to measure performance. Use data you are authorized to share.</p><a href="/api/sample/healthy">Download example CSV ↗</a></div>
-<div><input id="csv" type="file" accept=".csv,text/csv" required><select id="policy-select" aria-label="Drift policy"><option value="">Default drift policy</option></select><button class="primary">Analyze CSV</button></div>
-</form>
-<p class="status" id="activity" role="status" aria-live="polite"></p>
-</section>
-<section id="drift">
-<div class="heading"><div><h2>Drift Explorer</h2><p>Reference and current sample distributions.</p></div></div>
-<p id="notice" class="note">Run a Demo Lab scenario or upload compatible data to see feature comparisons.</p>
-<div id="charts" class="scenarios"></div>
-<details class="note" id="batch-scores" hidden><summary>First 12 prediction scores</summary><p id="batch-score-list"></p></details>
-<h3>Evaluation comparison</h3><div class="table-scroll"><table><thead><tr><th scope="col">Metric</th><th scope="col">Reference</th><th scope="col">Current</th></tr></thead><tbody id="evaluation"></tbody></table></div>
-<p id="confusion" class="note"></p>
-</section>
-<section id="predict">
-<div class="heading"><div><h2>Live Prediction</h2><p>Score one transaction against the trained model.</p></div></div>
-<form id="transaction" class="predict">
-<label>Amount<input name="amount" type="number" min="0" max="100000" step="any" value="215" required></label>
-<label>Transactions in 24 hours<input name="transactions_24h" type="number" min="0" max="500" value="8" required></label>
-<label>Account age in days<input name="account_age_days" type="number" min="0" max="30000" value="180" required></label>
-<label>Distance in km<input name="distance_km" type="number" min="0" max="20000" step="any" value="27" required></label>
-<button class="primary">Score transaction</button>
-</form>
-<p id="prediction-result" class="status" role="status"></p>
-</section>
-<section id="model">
-<h2>Model Information</h2>
-<div class="note"><p id="model-meta">Loading model details…</p><p>The scaler and logistic regression fit on the training split only. Reference metrics and distributions use a separate held-out split. These synthetic results show how monitoring works and should never drive real financial decisions.</p><p>CSV fields: <code>amount, transactions_24h, account_age_days, distance_km</code>, with optional binary <code>is_fraud</code>.</p></div>
-</section>
-<details class="note" id="policy-admin">
-<summary>Operator tools · saved drift policies</summary>
-<p>Available in the lab deployment when persistent policy storage is configured.</p>
-<form id="operator"><label>Operator password <input type="password" name="password" autocomplete="current-password" required></label> <button>Sign in</button></form>
-<form id="policy-form" hidden>
-<label>Name <input name="name" maxlength="80" required></label>
-<label>p-value threshold <input name="alpha" type="number" min="0.0001" max="0.05" step="any" value="0.01" required></label>
-<label>Minimum KS <input name="minimum_effect" type="number" min="0.01" max="1" step="any" value="0.1" required></label>
-<button>Save new policy</button><button id="update-policy" type="button">Update selected</button><button id="delete-policy" type="button">Delete selected</button>
-</form>
-<p id="policy-status" class="status" role="status"></p>
-</details>
-<section id="system">
-<div class="heading"><div><h2>System Health</h2><p>Live metrics for the process serving this request.</p></div><button id="refresh" type="button">Refresh</button></div>
-<div class="tiles" id="system-metrics"></div>
-</section>
-</main>
-</div>
-<footer>ModelWatch · ENSP461 DevOps capstone</footer>
 </body>
 </html>

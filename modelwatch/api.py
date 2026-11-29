@@ -52,7 +52,7 @@ def create_app(artifact: Path = ARTIFACT) -> FastAPI:
         app.state.bundle = joblib.load(artifact)
         yield
 
-    app = FastAPI(title="ModelWatch", lifespan=lifespan)
+    app = FastAPI(title="SignalTrace", lifespan=lifespan)
     app.include_router(policy_router)
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
     registry = CollectorRegistry()
