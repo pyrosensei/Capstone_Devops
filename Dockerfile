@@ -12,6 +12,13 @@ ARG APP_REVISION=local
 LABEL org.opencontainers.image.title="SignalTrace"
 ENV APP_REVISION=$APP_REVISION PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+# Fix the Debian packages flagged by the runtime image scan. The serving image
+# does not install Python packages, so remove pip and its vendored build tooling.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends --only-upgrade \
+        libpam0g libpam-modules libpam-modules-bin libpam-runtime libzstd1 \
+    && rm -rf /var/lib/apt/lists/* \
+    && python -m pip uninstall -y setuptools pip
 WORKDIR /app
 COPY --from=builder /install /usr/local
 COPY --from=builder /build/modelwatch ./modelwatch
