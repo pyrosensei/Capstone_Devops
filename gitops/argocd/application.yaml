@@ -8,7 +8,7 @@ spec:
   source:
     repoURL: https://github.com/pyrosensei/Capstone_Devops.git
     targetRevision: feat/modelwatch
-    path: kubernetes/base
+    path: gitops/overlays/lab
   destination:
     server: https://kubernetes.default.svc
     namespace: modelwatch

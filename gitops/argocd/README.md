@@ -1,3 +1,5 @@
-# GitOps lab
+# Private GitOps lab
 
-Apply `application.yaml` to an authenticated Argo CD instance in the isolated kind cluster after the ModelWatch branch is published. Load the referenced image into kind first, or point the Git manifests to an image the cluster can pull. Verify `Synced`, `Healthy`, and the exact linked commit. For a Git-driven change, commit an updated immutable image reference, push, then observe both the synced revision and running readiness revision. Disable automated reconciliation in the isolated lab during imperative rollout and undo demonstrations if they would fight the desired state.
+Use the isolated `kind-modelwatch-lab` context and an authenticated Argo CD instance. The Application watches `feat/modelwatch` and renders `gitops/overlays/lab`. The overlay overrides the image tag independently of the Kubernetes base used for the imperative rollout lab.
+
+Load the image matching the overlay before syncing. Apply `application.yaml`, then capture the observed Git revision, `Synced` and `Healthy`, as well as the actual API readiness response. To prove a Git-driven rollout, build the candidate image with its real `APP_REVISION` and load it into kind under a distinct tag. Commit and push that tag in the overlay. Verify a fresh synchronized revision, rollout health, and the candidate's running readiness revision. Run the GitOps lab after the imperative rollout and undo demonstration so its controllers do not compete.

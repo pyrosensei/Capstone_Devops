@@ -10,7 +10,7 @@ import org.jenkinsci.plugins.workflow.job.WorkflowJob
 
 def controller = Jenkins.get()
 def passwordFile = new File('/run/secrets/signaltrace-jenkins-password')
-if (!controller.useSecurity()) {
+if (!controller.isUseSecurity()) {
     if (!passwordFile.isFile() || passwordFile.text.trim().size() < 24) {
         throw new IllegalStateException('A lab password file of at least 24 characters is required')
     }
