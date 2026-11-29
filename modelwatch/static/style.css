@@ -162,3 +162,10 @@ th:first-child { text-align: left; font-weight: 630; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+.mark::before {
+  content: "";
+  width: 19px;
+  height: 13px;
+  background: currentColor;
+  clip-path: polygon(0 55%, 21% 55%, 38% 4%, 62% 75%, 75% 48%, 100% 48%, 100% 66%, 82% 66%, 61% 100%, 38% 34%, 28% 73%, 0 73%);
+}
