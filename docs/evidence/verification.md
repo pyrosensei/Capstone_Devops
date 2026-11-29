@@ -51,3 +51,15 @@ The Jenkins and GitOps fixtures were private to their runners. The public releas
 ## Local development restart
 
 On 2026-11-30, the WSL checkout fast-forward check confirmed it was current with `origin/feat/modelwatch` at `35c8e77`. SignalTrace trained its model and started natively on `http://127.0.0.1:8085` using Python 3.11. Ruff passed, pytest reported 16 passing tests at 96% statement coverage, and the HTTP smoke verified prediction, three scenarios, CSV, reset, and readiness. Both the Linux and Windows clients reached the readiness endpoint. Docker Desktop was off during this native run.
+
+## Public release on Render
+
+On 2026-11-30 the owner authorized the release. The existing `render.yaml` Blueprint was connected from `pyrosensei/Capstone_Devops`, branch `feat/modelwatch`, as the free Docker web service `modelwatch-capstone`. Its public URL is <https://modelwatch-capstone.onrender.com>. The initial Blueprint sync deployed `35c8e77`. Follow-up CI runs [46298542949](https://github.com/pyrosensei/Capstone_Devops/actions/runs/46298542949) at `e6ce980` and [46298570596](https://github.com/pyrosensei/Capstone_Devops/actions/runs/46298570596) at `dfa4748` both passed. The connected public repository did not deliver an automatic webhook deploy, so the final `dfa4748` build was started with Render's **Deploy latest commit** action. This is recorded as a manual trigger in the Render deploy history. `APP_REVISION=dfa474864f4a8c9913d5c4b894340e59b4445572` was then set in the service environment so `/health/ready` reports the exact deployed SHA; the runtime check prefers `APP_REVISION`, then `RENDER_GIT_COMMIT`, then `local`.
+
+Independent verification from a separate client:
+
+- `GET /health/ready` returned `status: ready`, version `fraud-logit-1` and revision `dfa474864f4a8c9913d5c4b894340e59b4445572`, matching the live Render deploy. Later documentation-only commits do not change the served application code.
+- `python scripts/smoke.py --base-url https://modelwatch-capstone.onrender.com` passed prediction, all three scenarios, CSV analysis, reset and readiness. Healthy had no drift (F1 .3514), input drift flagged amount and frequency (F1 .8684), and degradation had no input drift with F1 0.
+- `python scripts/browser_demo.py --url https://modelwatch-capstone.onrender.com` passed on Edge without operator credentials: all navigation views, sample downloads, labeled and unlabeled CSV, invalid CSV rejection, reset, single inference, no page/console errors and the 390 px mobile layout. Saved drift policies were skipped because `POLICY_DB` and `OPERATOR_PASSWORD` are intentionally unset on the public service.
+
+The free instance can spin down after inactivity and may take about a minute to wake. Jenkins, Grafana, metrics tokens and SQLite operator policies stay private to the lab.
