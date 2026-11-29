@@ -16,3 +16,11 @@
 ## Deployment and campus rubric gaps
 
 Public deployment is paused at the owner’s request. Terraform initialization, validation and plan succeeded. The isolated kind cluster was created, but the Kubernetes client hit TLS handshake timeouts under workstation memory pressure. Scaling, rollout/undo, blue-green, canary and a Git-driven Argo CD sync cannot be claimed from the manifests. The authenticated Jenkins job was seeded and reached dependency installation. A successful automatically triggered build remains outstanding. The Ansible deployment must be run against the explicit inventory and its actual play recap captured.
+
+## SignalTrace workspace checkpoint
+
+- The final workspace architecture continues the existing Python application. Edge desktop and mobile exercised every navigation view, all scenarios, a valid labeled CSV, a valid unlabeled CSV, invalid CSV, the three dataset download endpoints, reset, individual inference and all SQLite operator workflows. The test captured the [overview](signaltrace-overview.png), the [shifted batch](signaltrace-drift.png) and the [mobile workspace](signaltrace-mobile.png); the raw [demo metrics](demo-results.json) came from the live API.
+- Local pytest rerun passed 16 checks at 96% statement coverage. The runtime image for `2655c856f124c40904cdd1413f207af5552c3ee9` became healthy on loopback and passed the HTTP smoke. The later GitHub Actions run [46276695504](https://github.com/pyrosensei/Capstone_Devops/actions/runs/46276695504) passed lint, unit/API coverage and Docker smoke at `1fa786e32371ce39666bdb67cd23aaa4fdc8cb58`.
+- Jenkins build #4 was automatically triggered by an SCM change at the same `1fa786e` SHA. Coverage and JUnit were archived and the image passed HTTP smoke. Trivy executed and failed the security gate with five high Debian package findings and two high Python tool metadata findings. No registry publish or deployment was part of this lab run.
+- Ansible's local Compose play ran with the explicit inventory. Readiness returned HTTP 200. Recap: ok=5, changed=1, unreachable=0, failed=0, skipped=1. Terraform initialized, validated and applied a saved no-op plan using the existing locally provisioned kind resource and returned context `kind-modelwatch-lab`.
+- The [phase ledger](../study/phases.md) records status by rubric item. Public deployment remains paused.

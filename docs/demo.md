@@ -1,6 +1,6 @@
 # Single-speaker demonstration
 
-**0:00–1:00** “A fraud detector learns from past transactions. If spending patterns change, its training examples may stop representing today’s traffic. ModelWatch helps separate a change in traffic from a measured drop in detection.”
+**0:00–1:00** “A fraud detector learns from past transactions. If spending patterns change, its training examples may stop representing today’s traffic. SignalTrace helps separate a change in traffic from a measured drop in detection.”
 
 **1:00–2:00** Point to Model Information. “These transactions are synthetic. We fit a scaler and logistic regression on 6,000 rows. A separate 2,000 rows tell us how it performed before the monitored batches.”
 

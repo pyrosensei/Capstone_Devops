@@ -2,7 +2,7 @@
 
 ## Start with the product
 
-- **What problem does it solve?** A model can stay online while its input traffic or accuracy changes. ModelWatch points out which signals actually changed.
+- **What problem does it solve?** A model can stay online while its input traffic or accuracy changes. SignalTrace points out which signals actually changed.
 - **What is real?** The service trains a model, calculates scores, tests distributions and computes labeled performance. The transaction generator is synthetic.
 - **Why does accuracy look high when recall is poor?** Fraud is rare. Calling most rows legitimate can be right often while missing most actual fraud.
 - **What if the file has no labels?** The feature and prediction comparisons still run. Current accuracy, F1 and recall require ground truth.
@@ -33,4 +33,4 @@
 - **How are uploads and secrets handled?** Read CSV incrementally, stop at 1 MB, validate numeric ranges and avoid storing uploads. Keep operator password and metrics token out of source.
 - **What are the three deployment strategies?** Rolling replaces pods in stages. Blue-green switches the Service selector. A canary Service includes a smaller pool of candidate endpoints, so traffic splits statistically.
 - **What does Argo CD verify?** The cluster’s desired resources should match the linked Git revision. Healthy pods and a matching synced SHA answer different questions.
-- **What was reused?** Jeremy Jordan’s MIT model-serving layout and Grafana dashboard starting point, plus prior capstone Docker and lab patterns. ModelWatch owns its model, data generator, validation, analysis and frontend.
+- **What was reused?** Jeremy Jordan’s MIT model-serving layout and Grafana dashboard starting point, plus prior capstone Docker and lab patterns. SignalTrace owns its model, data generator, validation, analysis and frontend.

@@ -1,21 +1,19 @@
-# ModelWatch handoff
+# SignalTrace technical handoff
 
-ModelWatch replaces DevPlane on the ModelWatch branch of Capstone_Devops. The original dirty workspace was preserved. The genuine DevPlane main is archived on GitHub as `backup/devplane` at `1d51fd8`. Active worktree: `C:/Users/sweta/Desktop/ModelWatch`. Publish commits as Swetank Pritam.
+SignalTrace is the product display name of the former ModelWatch implementation. The active checkout is `C:/Users/sweta/Desktop/ModelWatch` on `feat/modelwatch` in `pyrosensei/Capstone_Devops`. The `modelwatch` Python package, API routes, service names and metrics labels carry forward. Commit as Swetank Pritam. DevPlane was preserved on `backup/devplane` at `1d51fd8`; the older workspace is separate.
 
-## Architecture
+## Application
 
-Browser → FastAPI → validation → trained scikit-learn pipeline → KS and labeled metrics → JSON report. No queue or Redis. Optional SQLite stores operator policies. Batch records stay in memory. Reset clears the current view and preserves process-wide metrics.
+FastAPI loads the trusted Joblib artifact at startup. The bundle holds a StandardScaler + logistic regression model, a 2,000-row held-out comparison baseline, and metrics. Browser views call the same-origin API. Individual inference, three demo scenarios, CSV upload, optional SQLite operator policies, reset and system monitoring are live. Four feature comparisons plus score distribution use KS with default alpha .01, minimum gap .10 and 30 rows. Performance requires labels and a 15-point F1 decrease alerts only with at least ten examples of each class.
 
-`modelwatch/model.py` trains from seeded synthetic transactions and saves a trusted joblib bundle. `analysis.py` validates bounded CSV and calculates drift and performance. `api.py` serves the browser, model and metrics. `policies.py` controls optional policy CRUD. The MIT reference revision and notice are documented in README.
+The held-out accuracy was 92.4%, recall 16.55%, F1 24.0%, AUC .8235. Healthy F1 .3514 (no drift); shifted F1 .8684 (amount and transaction frequency plus score signal); degraded F1 0 (no input signal). See `docs/evidence/demo-results.json`. No public deployment at the owner's request.
 
-## Reproduction
+## Run and verify
 
-Python 3.11, `pip install -r requirements.lock -r requirements-dev.txt`, `python -m modelwatch.model`, `pytest --cov=modelwatch`. Use `docker compose up --build --wait api` and `python scripts/smoke.py`. Run `scripts/browser_demo.py` after installing Playwright Chromium. See the lab guide and evidence for live execution status.
+Use Python 3.11 and `pip install -r requirements.lock -r requirements-dev.txt`. Run `python -m modelwatch.model`, then `pytest --cov=modelwatch`, `docker compose up --build --wait api` and `python scripts/smoke.py`. On Windows, Playwright uses Edge; install Chromium when running from Linux. Start the lab with a private `OPERATOR_PASSWORD` (16+ characters) and `POLICY_DB`, then run `python scripts/browser_demo.py --url http://127.0.0.1:8085 --password-file /path/to/private-file --screenshot docs/evidence`.
 
-## Previous failures to avoid
+See `docs/evidence/verification.md` and `docs/study/phases.md` for evidence and what still needs proof. Local model/UI changes are separate from public deployment. PDF source is in `docs/study/`. Rebuild with ReportLab, Pillow and Pygments: `python scripts/report.py --revision 1fa786e`. The revision pins source excerpts independently of documentation commits.
 
-Keep the app single-process for per-process metrics unless a multiprocess collector is configured. Keep Docker Desktop’s Linux daemon running and use an isolated Docker client config if the Windows credential helper fails in WSL. Verify browser runtime libraries before Playwright. The university PDF requires real Jenkins automatic execution and Kubernetes rollout/undo, plus SonarQube and centralized Fluentd or ELK evidence. Inherited DevPlane evidence does not verify ModelWatch. Public Render remains dependent on authenticated provider access.
+## Known operational constraints
 
-## Local completion checkpoint
-
-Public deployment is paused. Browser, Docker HTTP smoke, 16 tests at 96% coverage, Prometheus traffic, Docker Fluentd logs, pip-audit and GitHub Actions passed. The app can also run directly on loopback with `scripts/run-local.sh`. See `docs/evidence/verification.md` for exact revisions and the remaining Jenkins, Kubernetes and GitOps verification gaps. The PDF can be generated with `python scripts/report.py` after installing ReportLab and Pillow.
+Windows-mounted WSL worktrees can make Ansible ignore implicitly loaded config. Set `ANSIBLE_CONFIG=$PWD/ansible/ansible.cfg` and pass `-i ansible/inventory.ini`. Docker Desktop may require a private config without the broken Windows credential helper. Run browser, Jenkins, Kubernetes and heavy scanners sequentially if RAM is short. SCM run #4 at `1fa786e` reached the real Trivy gate after passing smoke. Its failure was seven high findings in OS/embedded packaging tools. Do not confuse a runner network failure, an earlier DevPlane run, or configured manifests with proof of ModelWatch operation.

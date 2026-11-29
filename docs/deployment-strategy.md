@@ -1,6 +1,6 @@
 # Real rollout and traffic switching
 
-Use a throwaway kind cluster using ModelWatch’s manifests. With blue running, build a second image with a different `APP_REVISION`, tag it `modelwatch:candidate` and load it into the same kind cluster. `/health/ready` returns the image’s revision.
+Use a throwaway kind cluster using SignalTrace’s manifests. With blue running, build a second image with a different `APP_REVISION`, tag it `modelwatch:candidate` and load it into the same kind cluster. `/health/ready` returns the image’s revision.
 
 1. Scale blue to two replicas and check the ready pods.
 2. Set deployment `modelwatch` container `api` to `modelwatch:candidate`, wait for `kubectl -n modelwatch rollout status deploy/modelwatch` and query readiness. Run `kubectl -n modelwatch rollout undo deploy/modelwatch` and check readiness returns the preceding revision.

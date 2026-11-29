@@ -1,6 +1,6 @@
-# ModelWatch
+# SignalTrace
 
-ModelWatch monitors a real fraud-risk model trained on synthetic transactions. The browser can score one transaction, run three deterministic monitoring scenarios, or upload a CSV for genuine predictions and comparisons. The public demo architecture is stateless. A local lab can enable a SQLite database for operator-managed drift policies.
+SignalTrace monitors a real fraud-risk model trained on synthetic transactions. The browser can score one transaction, run three deterministic monitoring scenarios, or upload a CSV for genuine predictions and comparisons. The public demo architecture is stateless. A local lab can enable a SQLite database for operator-managed drift policies.
 
 ## Run the demo
 
@@ -36,8 +36,15 @@ python scripts/browser_demo.py
 ```
 
 [Infrastructure commands and validation](docs/lab.md) · [Technical report](TECHNICAL_REPORT.md) · [Living handoff](codex.md)
-[Submission PDF and viva](/docs/ModelWatch-Capstone-Report-and-Viva.pdf)
+## Study and submission PDFs
+
+- [Complete Technical Study Handbook](docs/SignalTrace%20Complete%20Technical%20Study%20Handbook.pdf)
+- [Six-member Team Study Plan](docs/SignalTrace%20Team%20Study%20Plan.pdf)
+- [Technical Questions and Answers](docs/SignalTrace%20Technical%20Questions%20and%20Answers.pdf)
+- [University Capstone Report and Viva](docs/SignalTrace%20Capstone%20Report%20and%20Viva.pdf)
+
+Rebuild the PDFs with ReportLab, Pillow and Pygments installed and run `python scripts/report.py --revision 1fa786e`. Source text lives in [docs/study](docs/study).
 
 ## Attribution
 
-[Jeremy Jordan’s ml-monitoring](https://github.com/jeremyjordan/ml-monitoring) at `7cf0f336bd4cbbfd6587fd24edb84ff84620c26b` informed the FastAPI model-serving structure and supplied the Grafana dashboard, Locust workload and ServiceMonitor starting points. We changed the task, model, features, dashboard panels, PromQL and load-test inputs. The MIT notice is preserved in [docs/LICENSE-ml-monitoring](docs/LICENSE-ml-monitoring). ModelWatch adds synthetic data generation, fraud classification and held-out evaluation, statistical drift, labeled performance checks, CSV validation, operator policies, the browser and infrastructure workflows. The original dashboard screenshots, wine model weights, templates and data are absent from ModelWatch. The visual treatment is original and takes cues from the [designs.here gallery](https://designs.here/designs/).
+[Jeremy Jordan’s ml-monitoring](https://github.com/jeremyjordan/ml-monitoring) at `7cf0f336bd4cbbfd6587fd24edb84ff84620c26b` informed the FastAPI model-serving structure and supplied the Grafana dashboard, Locust workload and ServiceMonitor starting points. We changed the task, model, features, dashboard panels, PromQL and load-test inputs. The MIT notice is preserved in [docs/LICENSE-ml-monitoring](docs/LICENSE-ml-monitoring). SignalTrace adds synthetic data generation, fraud classification and held-out evaluation, statistical drift, labeled performance checks, CSV validation, operator policies, the browser and infrastructure workflows. The original dashboard screenshots, wine model weights, templates and data are absent from SignalTrace. The frontend takes cues from the gallery’s dark dashboard rail, grouped controls, status dots, and readable fields. The complete Dashboard Sidebar is offered as Pro. SignalTrace uses its own HTML, CSS and JS and genuine monitoring data. [Design gallery](https://designs.here/designs/) · [Gallery license](https://designs.here/licence/)
