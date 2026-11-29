@@ -12,7 +12,7 @@ revision() {
 wait_revision() {
   for _ in $(seq 1 15); do
     local got
-    got=$(revision "$1")
+    got=$(revision "$1" 2>/dev/null) || got=""
     if [ "$got" = "$2" ]; then printf '%s -> %s\n' "$1" "$got"; return; fi
     sleep 2
   done
@@ -40,6 +40,7 @@ wait_revision modelwatch "$blue"
 kube scale deploy/modelwatch --replicas=3
 rollout modelwatch
 kube apply -f kubernetes/strategies/canary-service.yaml
+wait_revision modelwatch-canary "$blue"
 kube exec deploy/modelwatch -- python -c "
 import collections,json,urllib.request
 seen=collections.Counter()

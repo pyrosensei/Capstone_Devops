@@ -23,7 +23,8 @@ if (!controller.isUseSecurity()) {
     controller.save()
 }
 if (!controller.getItem('signaltrace-ci')) {
-    def repo = new UserRemoteConfig('https://github.com/pyrosensei/Capstone_Devops.git', null, null, null)
+    def source = System.getenv('SIGNALTRACE_JENKINS_REPO') ?: 'https://github.com/pyrosensei/Capstone_Devops.git'
+    def repo = new UserRemoteConfig(source, null, null, null)
     def scm = new GitSCM([repo], [new BranchSpec('*/feat/modelwatch')], false, [], null, null, [])
     def job = controller.createProject(WorkflowJob, 'signaltrace-ci')
     job.setDefinition(new CpsScmFlowDefinition(scm, 'Jenkinsfile'))

@@ -1,0 +1,82 @@
+name: SignalTrace DevOps verification
+
+on:
+  push:
+    branches: [feat/modelwatch]
+    paths:
+      - .github/workflows/devops-verification.yml
+      - scripts/devops/**
+      - scripts/strategy-demo.sh
+      - scripts/kind-up.sh
+      - Jenkinsfile
+      - jenkins/**
+      - Dockerfile
+      - docker-compose*.yml
+      - kubernetes/**
+      - terraform/**
+      - ansible/**
+      - gitops/**
+      - monitoring/**
+      - logging/**
+      - sonar-project.properties
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lab:
+    name: ${{ matrix.label }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - check: jenkins
+            label: Jenkins SCM polling and pipeline
+          - check: kubernetes
+            label: Terraform, Ansible and Kubernetes strategies
+          - check: gitops
+            label: Argo CD GitOps reconciliation
+          - check: integration
+            label: Compose, monitoring and logging
+          - check: sonarqube
+            label: SonarQube analysis
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - name: Install job dependencies
+        env:
+          CHECK: ${{ matrix.check }}
+        run: |
+          case "$CHECK" in
+            integration) python -m pip install ansible-core httpx ;;
+            kubernetes|gitops) python -m pip install ansible-core ;;
+            sonarqube) python -m pip install -r requirements.lock -r requirements-dev.txt ;;
+          esac
+      - name: Verify ${{ matrix.label }}
+        env:
+          CHECK: ${{ matrix.check }}
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/signaltrace/evidence"
+          bash "scripts/devops/$CHECK.sh" 2>&1 | tee "$RUNNER_TEMP/signaltrace/evidence/run.log"
+      - name: Upload verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: devops-${{ matrix.check }}
+          path: ${{ runner.temp }}/signaltrace/evidence
+          if-no-files-found: ignore
+          retention-days: 14
