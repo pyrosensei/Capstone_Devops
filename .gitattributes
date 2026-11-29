@@ -4,3 +4,6 @@
 *.sh text eol=lf
 Jenkinsfile text eol=lf
 Makefile text eol=lf
+
+# Preserve PDF cross-reference offsets byte-for-byte.
+*.pdf binary

@@ -16,9 +16,19 @@ terraform -chdir=terraform validate
 terraform -chdir=terraform plan -out=cluster.tfplan
 terraform -chdir=terraform apply cluster.tfplan
 cd ansible
-ansible-playbook playbooks/k8s-deploy.yml
+ansible-playbook -i inventory.ini playbooks/k8s-deploy.yml
 ```
 
 The default context is `kind-modelwatch-lab`. A Secret named `modelwatch-credentials` in namespace `modelwatch` can provide `METRICS_TOKEN` and `OPERATOR_PASSWORD`. Generate values privately. The PVC holds policy rules only. The ML artifact ships inside the image.
 
 [Kubernetes rollout and traffic strategy](deployment-strategy.md) · [Jenkins](jenkins-setup.md) · [Argo CD](../gitops/argocd/README.md)
+
+## Load generator adapted from the reference
+
+Install `load_test/requirements.txt`, then run the adapted workload against your local instance:
+
+```sh
+locust -f load_test/locustfile.py --host http://127.0.0.1:8085 --headless -u 3 -r 1 -t 20s
+```
+
+The original health, valid prediction and corrupt-input tasks are retained and now use transaction input. The optional Kubernetes ServiceMonitor adapts the reference CRD for the ModelWatch namespace and reads its token from the monitoring namespace Secret. Apply it only in a lab that already runs the Prometheus Operator.

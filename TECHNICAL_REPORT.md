@@ -36,3 +36,12 @@ The reference implementation used wine regression and outdated dependencies. Its
 ## Next improvements
 
 Collect representative outcomes, choose the action threshold using labeled validation data and the cost of false negatives, and monitor performance confidence intervals over time. Add a durable hosted environment once provider access is available.
+
+## Walk through the code
+
+```python
+probability = float(app.state.bundle["model"].predict_proba(frame)[0, 1])
+result = ks_2samp(reference, current, method="asymp")
+```
+
+The first line in the inference route returns the score for the fraud class. The second line in the distribution comparison measures the separation between two cumulative distributions. It reports data movement even when no ground-truth outcomes are available. The browser only presents the resulting report and charts.

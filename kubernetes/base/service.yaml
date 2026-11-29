@@ -2,6 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: modelwatch
+  labels: {app: modelwatch}
 spec:
   selector: {app: modelwatch, slot: blue}
   ports:

@@ -1,0 +1,23 @@
+# Adapted from Jeremy Jordan's MIT ml-monitoring ServiceMonitor.
+# Requires the Prometheus Operator and a scrape token readable by Prometheus.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: modelwatch
+  namespace: monitoring
+  labels:
+    release: prometheus-stack
+spec:
+  selector:
+    matchLabels:
+      app: modelwatch
+  namespaceSelector:
+    matchNames: [modelwatch]
+  endpoints:
+    - path: /metrics
+      port: http
+      interval: 15s
+      authorization:
+        credentials:
+          name: modelwatch-scrape-token
+          key: token

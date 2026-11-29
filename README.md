@@ -36,7 +36,8 @@ python scripts/browser_demo.py
 ```
 
 [Infrastructure commands and validation](docs/lab.md) · [Technical report](TECHNICAL_REPORT.md) · [Living handoff](codex.md)
+[Submission PDF and viva](/docs/ModelWatch-Capstone-Report-and-Viva.pdf)
 
 ## Attribution
 
-[Jeremy Jordan’s ml-monitoring](https://github.com/jeremyjordan/ml-monitoring) at `7cf0f336bd4cbbfd6587fd24edb84ff84620c26b` informed the FastAPI model-serving structure and supplied the starting Grafana dashboard definition. We changed the task, model, features, dashboard panels and PromQL. The MIT notice is preserved in [docs/LICENSE-ml-monitoring](docs/LICENSE-ml-monitoring). ModelWatch adds synthetic data generation, fraud classification and held-out evaluation, statistical drift, labeled performance checks, CSV validation, operator policies, the browser and infrastructure workflows. The original dashboard screenshots, wine model weights, templates and data are absent from ModelWatch. The visual treatment is original and takes cues from the [designs.here gallery](https://designs.here/designs/).
+[Jeremy Jordan’s ml-monitoring](https://github.com/jeremyjordan/ml-monitoring) at `7cf0f336bd4cbbfd6587fd24edb84ff84620c26b` informed the FastAPI model-serving structure and supplied the Grafana dashboard, Locust workload and ServiceMonitor starting points. We changed the task, model, features, dashboard panels, PromQL and load-test inputs. The MIT notice is preserved in [docs/LICENSE-ml-monitoring](docs/LICENSE-ml-monitoring). ModelWatch adds synthetic data generation, fraud classification and held-out evaluation, statistical drift, labeled performance checks, CSV validation, operator policies, the browser and infrastructure workflows. The original dashboard screenshots, wine model weights, templates and data are absent from ModelWatch. The visual treatment is original and takes cues from the [designs.here gallery](https://designs.here/designs/).

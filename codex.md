@@ -15,3 +15,7 @@ Python 3.11, `pip install -r requirements.lock -r requirements-dev.txt`, `python
 ## Previous failures to avoid
 
 Keep the app single-process for per-process metrics unless a multiprocess collector is configured. Keep Docker Desktop’s Linux daemon running and use an isolated Docker client config if the Windows credential helper fails in WSL. Verify browser runtime libraries before Playwright. The university PDF requires real Jenkins automatic execution and Kubernetes rollout/undo, plus SonarQube and centralized Fluentd or ELK evidence. Inherited DevPlane evidence does not verify ModelWatch. Public Render remains dependent on authenticated provider access.
+
+## Local completion checkpoint
+
+Public deployment is paused. Browser, Docker HTTP smoke, 16 tests at 96% coverage, Prometheus traffic, Docker Fluentd logs, pip-audit and GitHub Actions passed. The app can also run directly on loopback with `scripts/run-local.sh`. See `docs/evidence/verification.md` for exact revisions and the remaining Jenkins, Kubernetes and GitOps verification gaps. The PDF can be generated with `python scripts/report.py` after installing ReportLab and Pillow.

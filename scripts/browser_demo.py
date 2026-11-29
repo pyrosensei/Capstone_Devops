@@ -1,6 +1,7 @@
 """Run all browser demo paths against an already-running ModelWatch instance."""
 
 import argparse
+import os
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
@@ -13,7 +14,7 @@ def main():
     args = parser.parse_args()
 
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
+        browser = playwright.chromium.launch(channel="msedge" if os.name == "nt" else None)
         page = browser.new_page(viewport={"width": 1440, "height": 960})
         page.goto(args.url)
         expect(page.locator("#reference-f1")).not_to_have_text("—")
