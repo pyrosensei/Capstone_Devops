@@ -16,7 +16,7 @@ if [[ ! -s "$lab/sonar-password" ]]; then
 fi
 credentials="admin:$(cat "$lab/sonar-password")"
 if [[ ! -s "$lab/sonar-token" ]]; then
-  curl -fsS -u "$credentials" --data-urlencode 'name=signaltrace-codespaces-lab' "$sonar/api/user_tokens/generate" | jq -er '.token' > "$lab/sonar-token"
+  curl -fsS -u "$credentials" --data-urlencode 'name=signaltrace-actions-lab' "$sonar/api/user_tokens/generate" | jq -er '.token' > "$lab/sonar-token"
 fi
 export SONAR_TOKEN="$(cat "$lab/sonar-token")"
 git archive HEAD | tar -x -C "$lab/sonar"
@@ -28,7 +28,7 @@ git archive HEAD | tar -x -C "$lab/sonar"
 docker run --rm --network modelwatch_default --user "$(id -u):$(id -g)" \
   -e SONAR_HOST_URL=http://sonarqube:9000 -e SONAR_TOKEN -e SONAR_USER_HOME=/tmp/sonar-scanner \
   -v "$lab/sonar:/usr/src" sonarsource/sonar-scanner-cli:12.5.0.4351_8.5.0 \
-  -Dsonar.scm.disabled=true >"$evidence/sonar-scanner.log" 2>&1
+  -Dsonar.scm.disabled=true -Dsonar.working.directory=/usr/src/.scannerwork >"$evidence/sonar-scanner.log" 2>&1
 grep -E 'ANALYSIS SUCCESSFUL|EXECUTION SUCCESS' "$evidence/sonar-scanner.log"
 task="$(sed -n 's/^ceTaskId=//p' "$lab/sonar/.scannerwork/report-task.txt")"
 for attempt in $(seq 1 60); do
